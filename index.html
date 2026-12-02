@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#29b6f6">
+<title>Build Master – מאסטר הבנייה</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Segoe UI','Heebo','Arial Hebrew',Arial,sans-serif;background:#4fc3f7;color:#263238;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer;border:0}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column}
+.hidden{display:none!important}
+/* ---------- LOBBY ---------- */
+#lobby{background:linear-gradient(180deg,#1e9be9 0%,#6fcdfa 38%,#d6f1ff 60%,#b5dd7c 60.1%,#7cb342 100%);overflow:hidden}
+#floaters{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fl{position:absolute;opacity:.9;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25));animation:floaty 6s ease-in-out infinite}
+.cloud{position:absolute;font-size:64px;opacity:.85;animation:drift 60s linear infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-22px) rotate(10deg)}}
+@keyframes drift{from{transform:translateX(120vw)}to{transform:translateX(-30vw)}}
+.lob-top{position:relative;z-index:2;flex:0 0 auto;padding:max(8px,env(safe-area-inset-top)) 10px 0;text-align:center}
+.logo{font-family:Impact,'Arial Black',Haettenschweiler,sans-serif;font-weight:900;font-size:clamp(36px,10vw,92px);letter-spacing:.06em;direction:ltr;color:#ffeb3b;line-height:1;margin-top:6px;
+text-shadow:0 1px 0 #fbc02d,0 2px 0 #f9a825,0 3px 0 #f57f17,0 4px 0 #ef6c00,0 5px 0 #e65100,0 6px 0 #bf360c,0 7px 0 #8d2a08,0 9px 8px rgba(0,0,0,.45),0 14px 24px rgba(0,0,0,.35);
+-webkit-text-stroke:2px #bf360c;transform:perspective(500px) rotateX(14deg);animation:logoBob 3s ease-in-out infinite}
+@keyframes logoBob{0%,100%{transform:perspective(500px) rotateX(14deg) translateY(0)}50%{transform:perspective(500px) rotateX(10deg) translateY(-5px)}}
+.sub{color:#fff;font-weight:800;font-size:clamp(13px,2.6vw,20px);text-shadow:0 2px 0 rgba(0,0,0,.35);margin:4px 0}
+.play{margin:8px auto 6px;display:block;font-size:clamp(28px,7vw,56px);font-weight:900;padding:.2em 1.6em;border-radius:60px;color:#fff;background:linear-gradient(#69f0ae,#00e676 45%,#00c853);box-shadow:0 8px 0 #00913f,0 0 30px #69f0ae,0 0 60px rgba(105,240,174,.7);text-shadow:0 3px 0 #00913f;animation:pulse 1.2s ease-in-out infinite;letter-spacing:.08em;direction:ltr}
+.play:active{transform:translateY(6px);box-shadow:0 2px 0 #00913f,0 0 30px #69f0ae}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 8px;align-items:center}
+.stats span{background:rgba(255,255,255,.85);border-radius:20px;padding:4px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.mini{background:#fff;border-radius:50%;width:34px;height:34px;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.gridwrap{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;background:rgba(255,255,255,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:26px 26px 0 0;margin:0 clamp(4px,2vw,24px);padding:10px;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;flex:0 0 auto}
+#search{flex:1 1 200px;font-size:17px;padding:10px 16px;border-radius:30px;border:3px solid #ffb300;outline:0;background:#fff;font-family:inherit;user-select:text;-webkit-user-select:text}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.fb{padding:9px 14px;border-radius:30px;background:#fff;color:#37474f;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.fb.on{background:#ff9800;color:#fff}
+#grid{flex:1;min-height:150px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px;padding:4px 2px 24px;align-content:start;-webkit-overflow-scrolling:touch}
+.none{grid-column:1/-1;text-align:center;font-size:22px;padding:30px;font-weight:800}
+.card{position:relative;background:#fff;border-radius:18px;padding:8px 6px 8px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer;transition:transform .15s}
+.card:hover{transform:translateY(-4px) scale(1.04)}
+.card:active{transform:scale(.97)}
+.card .ic{width:68px;height:68px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12)}
+.c-fur .ic{background:radial-gradient(circle at 30% 30%,#ffe0b2,#ffb74d)}
+.c-bld .ic{background:radial-gradient(circle at 30% 30%,#c5e1a5,#7cb342)}
+.c-veh .ic{background:radial-gradient(circle at 30% 30%,#b3e5fc,#29b6f6)}
+.c-fun .ic{background:radial-gradient(circle at 30% 30%,#f8bbd0,#ec407a)}
+.card .nm{font-weight:900;font-size:15px;min-height:2.2em;display:flex;align-items:center;justify-content:center;line-height:1.1}
+.card .df{color:#ffb300;font-size:13px;letter-spacing:1px}
+.card .df s{color:#cfd8dc;text-decoration:none}
+.card .stt{font-size:12px;font-weight:800;color:#2e7d32;margin-top:2px}
+.card .num{position:absolute;top:5px;right:8px;font-size:11px;font-weight:900;color:#90a4ae}
+.card.locked{filter:grayscale(1);opacity:.72}
+.card.locked .stt{color:#c62828}
+.card.locked::after{content:"🔒";position:absolute;top:6px;left:8px;font-size:20px;filter:none}
+/* ---------- GAME ---------- */
+#game{background:#1b2a33}
+.ghead{display:flex;align-items:center;gap:8px;padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));background:linear-gradient(#ffa726,#f57c00);color:#fff;font-weight:800;flex:0 0 auto}
+.gbtn{background:rgba(0,0,0,.25);color:#fff;border-radius:12px;padding:8px 12px;font-size:16px;font-weight:800;white-space:nowrap}
+#gTitle{flex:1;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gChips{display:flex;gap:6px}
+.chip{background:rgba(255,255,255,.25);border-radius:20px;padding:4px 10px;font-size:14px;white-space:nowrap}
+#prog{height:15px;background:rgba(0,0,0,.45);position:relative;flex:0 0 auto}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#69f0ae,#00e676);transition:width .3s}
+#prog span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:15px;color:#fff;font-weight:800}
+#stage{position:relative;flex:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#legend{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:5px 10px;font-size:12px;font-weight:700;display:none}
+.ctrl{display:flex;gap:8px;padding:8px;background:#37474f;flex:0 0 auto}
+.cb{flex:1;font-size:18px;font-weight:900;border-radius:16px;padding:12px 6px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.cb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.cb:disabled{opacity:.45}
+#undoBtn{background:#fb8c00}
+#testBtn{background:#00c853;flex:1.5}
+#resetBtn{background:#1e88e5}
+#keys{display:none;text-align:center;color:#b0bec5;font-size:12px;padding:3px;background:#37474f;flex:0 0 auto}
+#inv{display:flex;gap:8px;padding:8px;background:#263238;overflow-x:auto;flex:0 0 auto;-webkit-overflow-scrolling:touch}
+.it{flex:0 0 auto;width:92px;background:linear-gradient(#fff,#e3f2fd);border-radius:14px;padding:5px 3px;text-align:center;position:relative;box-shadow:0 4px 0 #90a4ae;transition:transform .1s;color:#263238;cursor:pointer}
+.it:active{transform:scale(.94)}
+.it .ie{font-size:28px;line-height:1.1}
+.it .in{font-size:12px;font-weight:900;line-height:1.1;min-height:2.1em;display:flex;align-items:center;justify-content:center}
+.it .iq{font-size:13px;font-weight:900;color:#1565c0;direction:ltr}
+.it .nd{font-size:10px;font-weight:800;color:#c62828;min-height:1.2em;line-height:1.1}
+.it.blocked{filter:grayscale(1);opacity:.62;background:#cfd8dc}
+.it.empty{filter:grayscale(1);opacity:.45;background:#b0bec5}
+.it.empty .iq{text-decoration:line-through}
+.it.full{background:linear-gradient(#e8f5e9,#c8e6c9)}
+.it.full .nd{color:#2e7d32}
+.it.shake{animation:shk .35s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#gt{position:fixed;top:84px;left:50%;transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;font-weight:800;padding:10px 18px;border-radius:30px;font-size:16px;z-index:70;pointer-events:none;opacity:0;transition:opacity .2s;max-width:92vw;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#gt.on{opacity:1}
+/* ---------- MODAL ---------- */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:12px}
+#mbox{background:linear-gradient(#fff,#e1f5fe);border-radius:26px;padding:18px;max-width:460px;width:100%;max-height:94vh;overflow:auto;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.25);animation:pop .25s}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+#mbox h2{margin:6px 0;font-size:26px}
+#mbox p{margin:6px 0;font-weight:700}
+.mic{font-size:74px;line-height:1.1}
+.mbtn{display:block;width:100%;margin:8px 0;padding:14px;font-size:20px;font-weight:900;border-radius:18px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.mbtn small{display:block;font-size:13px;font-weight:700;opacity:.92;margin-top:2px}
+.mbtn:active{transform:translateY(3px)}
+.green{background:linear-gradient(#69f0ae,#00c853)}.yellow{background:linear-gradient(#ffd54f,#ff9800)}.red{background:linear-gradient(#ff8a80,#e53935)}.gray{background:#78909c}.blue{background:#1e88e5}
+.bigstars{font-size:54px;letter-spacing:4px}
+.bigstars span{display:inline-block;animation:starpop .5s both}
+@keyframes starpop{from{transform:scale(0) rotate(-120deg)}to{transform:scale(1) rotate(0)}}
+.dfs b{color:#ffb300}
+/* ---------- PC / PHONE ---------- */
+@media (min-width:769px){
+ #inv{flex-wrap:wrap;max-height:178px;overflow-y:auto;overflow-x:hidden;justify-content:center}
+ .it{width:104px}
+ #keys{display:block}
+ .ctrl{justify-content:center}
+ .cb{max-width:260px;padding:10px}
+}
+@media (max-width:768px){
+ .cb{padding:15px 4px;font-size:19px;min-height:60px}
+ #inv{max-height:none}
+ .it{width:86px}
+ .ghead{font-size:15px}
+ #gTitle{font-size:16px}
+ .gbtn{padding:7px 9px;font-size:14px}
+ #grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+ .card .ic{width:56px;height:56px;font-size:32px}
+ .card .nm{font-size:13px}
+}
+@media (max-height:620px){.logo{font-size:clamp(28px,7vw,54px)}.play{font-size:26px;margin:4px auto}.sub{display:none}.stats{margin:2px 0 4px}}
+</style>
+</head>
+<body>
+<div id="lobby" class="screen">
+  <div id="floaters"></div>
+  <div class="lob-top">
+    <div class="logo">BUILD MASTER</div>
+    <div class="sub">🔨 מאסטר הבנייה – 75 אתגרי בנייה! 🔨</div>
+    <button id="playBtn" class="play">▶ PLAY</button>
+    <div class="stats"><span id="stLevel"></span><span id="stStars"></span><span id="stUnlock"></span><button id="muteBtn" class="mini">🔊</button></div>
+  </div>
+  <div class="gridwrap">
+    <div class="tools">
+      <input id="search" type="text" placeholder="🔍 חפש מה לבנות..." autocomplete="off">
+      <div class="filters" id="filters">
+        <button class="fb on" data-f="all">הכל</button><button class="fb" data-f="fur">ריהוט</button><button class="fb" data-f="bld">מבנים</button><button class="fb" data-f="veh">רכבים</button><button class="fb" data-f="fun">כיף</button>
+      </div>
+    </div>
+    <div id="grid"></div>
+  </div>
+</div>
+
+<div id="game" class="screen hidden">
+  <div class="ghead">
+    <button id="backBtn" class="gbtn">➜ לובי</button>
+    <div id="gTitle"></div>
+    <div id="gChips"></div>
+    <button id="gMute" class="gbtn">🔊</button>
+  </div>
+  <div id="prog"><i></i><span></span></div>
+  <div id="stage"><canvas id="cv"></canvas>
+    <div id="legend">🟢 בטוח &nbsp; 🟡 מסוכן &nbsp; 🔴 יישבר</div>
+  </div>
+  <div class="ctrl">
+    <button id="undoBtn" class="cb">↩ בטל</button>
+    <button id="testBtn" class="cb">🧪 בדוק!</button>
+    <button id="resetBtn" class="cb">🔄 מחדש</button>
+  </div>
+  <div id="keys">קליק ימני = בטל · רווח = בדיקה · R = התחל מחדש</div>
+  <div id="inv"></div>
+</div>
+<div id="gt"></div>
+<div id="modal" class="hidden"><div id="mbox"></div></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   BUILD MASTER – מאסטר הבנייה   (index.html יחיד, בלי קבצים חיצוניים)
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const HASH=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
+function bounce(t){const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375}
+
+/* ---------- שמירה ---------- */
+const SAVE_KEY='buildmaster_v1';
+let save={unlocked:[1,2,3,4,5,6,7,8],stars:{},level:1,bridgeLevel:1,muted:false};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&Array.isArray(s.unlocked))save=Object.assign(save,s)}catch(e){}
+const persist=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}};
+const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+b,0);
+const lvl=()=>1+Math.floor(totalStars()/6);
+
+/* ---------- נתוני משחק ---------- */
+const DIFF={easy:{n:'קל',e:'😀',load:.9},medium:{n:'בינוני',e:'🤔',load:1.2},hard:{n:'קשה',e:'😈',load:1.6}};
+const TRAPS=[{k:'t_balloon',n:'בלון',e:'🎈'},{k:'t_feather',n:'נוצה',e:'🪶'},{k:'t_candy',n:'סוכריה',e:'🍬'},{k:'t_jelly',n:'ג׳לי',e:'🍮'},{k:'t_paper',n:'נייר מקופל',e:'📄'},{k:'t_duck',n:'ברווזון גומי',e:'🦆'},{k:'t_sock',n:'גרב',e:'🧦'}];
+const TESTS={
+ bridge:{t:'מבחן גשר – המכונית חייבת לחצות!',fa:2},
+ weight:{t:'מבחן משקל – משקולת ענקית נופלת עליו',fa:1.3},
+ load:{t:'מבחן עומס – חפצים כבדים נערמים עליו',fa:2.7},
+ closet:{t:'מבחן ארון – שמים בגדים והדלת נסגרת',fa:2.7},
+ wind:{t:'מבחן רוח – סערה חזקה!',fa:2.4},
+ float:{t:'מבחן ציפה – מורידים למים',fa:2.4},
+ dive:{t:'מבחן צלילה – יורדים מתחת למים',fa:2.4},
+ drive:{t:'מבחן נסיעה – כביש מלא מהמורות',fa:2.2},
+ rain:{t:'מבחן גשם – יורד גשם כבד',fa:2.4},
+ fly:{t:'מבחן המראה – ממריאים!',fa:2},
+ sit:{t:'מבחן ישיבה – מתיישבים בכוח',fa:1.3},
+ shake:{t:'מבחן רעידת אדמה!',fa:2.4},
+ sway:{t:'מבחן נדנוד – מישהו מתנדנד עליו',fa:2.6},
+ walk:{t:'מבחן הליכה – עולים עליו בצעדים',fa:2.4},
+ slide:{t:'מבחן החלקה – ילד גולש למטה',fa:2.4},
+ fill:{t:'מבחן מים – ממלאים במים',fa:2.6},
+ heat:{t:'מבחן חום – מדליקים אש',fa:2.4},
+ power:{t:'מבחן הפעלה – לוחצים על המתג',fa:2.4},
+ open:{t:'מבחן פתיחה וסגירה – 10 פעמים',fa:2.8}
+};
+const BIOMES=[
+ {id:'forest',n:'יער',cliff:'#8d6e63',top:'#66bb6a',topd:'#388e3c'},
+ {id:'snow',n:'שלג',cliff:'#78909c',top:'#ffffff',topd:'#cfd8dc'},
+ {id:'jungle',n:'ג׳ונגל',cliff:'#5d4037',top:'#2e7d32',topd:'#1b5e20'},
+ {id:'city',n:'עיר',cliff:'#616161',top:'#9e9e9e',topd:'#757575'},
+ {id:'desert',n:'מדבר',cliff:'#c58a45',top:'#ffcc80',topd:'#e0a050'}
+];
+
+/* ---------- יצירת חלקים ---------- */
+function X(k,n,e,c,nd,s,x,y,w,h,req,ex){const p={k,n,e,c,nd:nd||[],s:s||'r',x,y,w,h,req:req!==false};if(ex)Object.assign(p,ex);return p}
+const REIN=(nd,pts,n,e)=>pts.map(q=>X('rein',n||'ברגי חיזוק',e||'🔩','#cfd8dc',nd,'o',q[0],q[1]-1.6,3.2,3.2,false));
+const GEN={};
+
+GEN.table=function(o){const w=o.w||56,h=o.h||26,tt=o.tt||5,lw=o.lw||4,n=o.legs||4,a=[];
+ for(let i=0;i<n;i++)a.push(X('leg',o.ln||'רגל','📏',o.col||'#8d5a2b',[],'r',n<2?0:-w/2+lw/2+i*(w-lw)/(n-1),0,lw,h));
+ a.push(X('top',o.tn||'משטח','🟫',o.tc||'#b9783f',['*leg'],'r',0,h,w,tt,true,{msg:'אי אפשר להניח משטח בלי רגליים!'}));
+ if(o.ex)a.push(...o.ex(w,h,tt));
+ const ry=h+tt/2;a.push(...REIN(['top'],[[-w/2+3,ry],[-w/6,ry],[w/6,ry],[w/2-3,ry]]));
+ return a};
+
+GEN.cab=function(o){const w=o.w||44,h=o.h||56,sh=o.sh==null?3:o.sh,dr=o.dr==null?2:o.dr,y0=o.y0||0,c=o.col||'#8d5a2b',dc=o.dc||'#c98a4b',a=[],sx=w/2-1.5;
+ if(o.pre)a.push(...o.pre);
+ a.push(X('base',o.bn||'תחתית','🟫',c,o.bnd||[],'r',0,y0,w,3));
+ a.push(X('side','דופן (מסגרת)','🧱',c,['base'],'r',-sx,y0+3,3,h-3),X('side','דופן (מסגרת)','🧱',c,['base'],'r',sx,y0+3,3,h-3));
+ a.push(X('back','גב','🟫','#6d4c2a',['*side'],'r',0,y0+3,w-6,h-6));
+ const sy=[y0+3];
+ for(let i=1;i<=sh;i++){const yy=y0+3+(h-6)*i/(sh+1);a.push(X('shelf','מדף','📏',dc,['*side'],'r',0,yy,w-6,2.5));sy.push(yy+2.5)}
+ a.push(X('top',o.tn||'גג','🟫',c,['*side'],'r',0,y0+h-3,w,3,true,{msg:'אי אפשר להניח גג בלי דפנות!'}));
+ if(o.ex)a.push(...o.ex(w,h,y0,sy));
+ for(let i=0;i<dr;i++){const dw=(w-6)/dr;a.push(X('door',o.dn||'דלת','🚪',dc,['*side'],'D',-w/2+3+dw*(i+.5),y0+3,dw-.8,h-6,true,{msg:'אי אפשר דלת בלי מסגרת!',sw:true}))}
+ if(o.ex2)a.push(...o.ex2(w,h,y0,sy));
+ a.push(...REIN(['side'],[[-sx,y0+8],[-sx,y0+h-8],[sx,y0+8],[sx,y0+h-8]]));
+ return a};
+
+GEN.house=function(o){const w=o.w||60,fl=o.fl||1,fh=o.fh||24,g=o.g||14,y0=o.y0||0,wc=o.wc||'#ffe0b2',rc=o.rc||'#d84315',fy=y0+3,a=[],hw=(w-g)/2;
+ if(o.pre)a.push(...o.pre);
+ a.push(X('found','יסוד','🧱','#9e9e9e',o.fnd||[],'r',0,y0,w+6,3));
+ for(let f=0;f<fl;f++){const y=fy+f*fh;
+  if(f==0)a.push(X('wall','קיר','🧱',wc,['found'],'b',-(g/2+hw/2),y,hw,fh),X('wall','קיר','🧱',wc,['found'],'b',g/2+hw/2,y,hw,fh));
+  else a.push(X('wall','קיר','🧱',wc,['found'],'b',-w/4,y,w/2,fh),X('wall','קיר','🧱',wc,['found'],'b',w/4,y,w/2,fh))}
+ a.push(X('frame','מסגרת דלת','🚪','#6d4c41',['wall'],'r',0,fy,g,fh,true,{msg:'אי אפשר מסגרת בלי קירות!'}));
+ a.push(X('door','דלת','🚪',o.dc||'#c0792f',['*frame'],'D',0,fy,g-3.6,fh-3.4,true,{msg:'אי אפשר דלת בלי מסגרת!',sw:true}));
+ const nw=o.win==null?2:o.win;let cnt=0;
+ for(let f=0;f<fl&&cnt<nw;f++){const xs=f==0?[-(g/2+hw/2),g/2+hw/2]:[-w/4,w/4];for(const x of xs){if(cnt>=nw)break;cnt++;a.push(X('window','חלון','🪟','#81d4fa',['wall'],'W',x,fy+f*fh+fh*.35,Math.min(10,hw*.6),fh*.4,true,{msg:'אי אפשר חלון בלי קיר!'}))}}
+ const top=fy+fl*fh,rf=o.roof||'t',rm='אי אפשר גג בלי קירות!';
+ if(o.ex)a.push(...o.ex(w,top,fy,fh,g));
+ if(rf=='t')a.push(X('roof','גג','🏠',rc,['*wall'],'t',0,top,w+10,o.rh||18,true,{msg:rm}));
+ else if(rf=='d')a.push(X('roof','גג','🏠',rc,['*wall'],'d',0,top,w+4,o.rh||w*.45,true,{msg:rm}));
+ else a.push(X('roof','גג','🏠',rc,['*wall'],rf=='c'?'C':'r',0,top,w+6,rf=='c'?7:4,true,{msg:rm}));
+ if(o.ex2)a.push(...o.ex2(w,top,fy,fh,g));
+ a.push(...REIN(['wall'],[[-w/2+3,fy+4],[w/2-3,fy+4],[-w/2+3,fy+fh-4],[w/2-3,fy+fh-4]],'מסמרים','🔨'));
+ return a};
+
+GEN.tower=function(o){const w=o.w||24,n=o.n||5,bh=o.bh||9,tp=o.tp==null?.15:o.tp,a=[],cols=o.cols||['#bdbdbd'];
+ a.push(X('base','בסיס','🧱','#8d8d8d',[],'r',0,0,w+10,4));
+ for(let i=0;i<n;i++){const bw=w*(1-tp*i/Math.max(1,n-1));a.push(X('block','בלוק','🧱',cols[i%cols.length],['base'],o.bs||'b',0,4+i*bh,bw,bh))}
+ const tw=w*(1-tp),ty=4+n*bh;
+ for(let i=0;i<(o.nw||0);i++)a.push(X('window','חלון','🪟','#81d4fa',['block'],'W',0,4+(i+1)*bh+bh*.25,Math.min(5,tw*.3),bh*.5));
+ const bm='אי אפשר להניח את הקצה בלי בלוקים!';
+ switch(o.top){
+  case'cone':a.push(X('cap','צריח','🔺','#d32f2f',['*block'],'t',0,ty,tw+6,14,true,{msg:bm}),X('flag','דגל','🚩','#ffeb3b',['cap'],'e',0,ty+12,8,8));break;
+  case'light':a.push(X('lamp','פנס ענק','💡','#ffeb3b',['*block'],'o',0,ty,tw,tw,true,{msg:bm}),X('cap','כיפה','🔺','#d32f2f',['lamp'],'t',0,ty+tw,tw+4,8));break;
+  case'blades':a.push(X('hub','ציר','⚙️','#455a64',['*block'],'o',0,ty-1,7,7,true,{msg:bm}));for(let i=0;i<4;i++)a.push(X('blade','להב','🌀','#fff8e1',['hub'],'B',0,ty+2.5,24,4,true,{a:i*90,sp:true}));break;
+  case'dome':a.push(X('cap','כיפה','🔵','#42a5f5',['*block'],'d',0,ty,tw+4,tw*.7,true,{msg:bm}));break;
+  case'ant':a.push(X('ant','אנטנה','📡','#90a4ae',['*block'],'r',0,ty,1.5,16,true,{msg:bm}),X('bulb','נורה','🔴','#e53935',['ant'],'o',0,ty+14,4,4));break;
+ }
+ a.push(...REIN(['base'],[[-w/2-2,2],[w/2+2,2],[-w/2+2,2],[w/2-2,2]],'ברגי עיגון','⚓'));
+ return a};
+
+GEN.veh=function(o){const w=o.w||62,r=o.wr||7,wn=o.wn||2,a=[],by=r+4;
+ a.push(X('chassis','שלדה','🛠️','#455a64',[],'r',0,r,w,4));
+ for(let i=0;i<wn;i++){const x=wn==2?(i?1:-1)*(w/2-r-4):-w/2+r+3+i*(w-2*r-6)/(wn-1);a.push(X('wheel','גלגל','🛞','#263238',['chassis'],'w',x,0,r*2,r*2,true,{msg:'אי אפשר גלגל בלי שלדה!'}))}
+ if(o.cars){const cw=(w-24)/o.cars,cols=['#42a5f5','#ffb300','#66bb6a'];
+  for(let i=0;i<o.cars;i++)a.push(X('wagon','קרון','🚃',cols[i%3],['chassis'],'R',-w/2+cw/2+1+i*cw,by,cw-2,15));
+  a.push(X('cabin','קטר','🚂','#d32f2f',['chassis'],'R',w/2-12,by,22,22),X('window','חלון','🪟','#81d4fa',['cabin'],'W',w/2-12,by+11,10,7),X('chimney','ארובה','🏭','#37474f',['cabin'],'r',w/2-5,by+22,6,8),X('light','פנס','💡','#fff59d',['cabin'],'o',w/2,by+5,4,4));
+ }else{const bh=o.bh||10;
+  a.push(X('body','מרכב','🚗',o.col||'#e53935',['chassis'],'R',0,by,w-4,bh),X('cabin','תא נהג','🚘',o.cc||'#c62828',['body'],'R',-5,by+bh,w*.5,9),X('window','חלון','🪟','#81d4fa',['cabin'],'W',-5,by+bh+1.5,w*.4,6),X('engine','מנוע','⚙️','#78909c',['chassis'],'e',w/2-12,by+1,9,9),X('light','פנס','💡','#fff59d',['body'],'o',w/2-3,by+bh-4,4,4))}
+ a.push(...REIN(['chassis'],[[-w/2+4,r+2],[-w/6,r+2],[w/6,r+2],[w/2-4,r+2]]));return a};
+
+GEN.boat=function(o){const w=o.w||58,hh=o.hh||12,a=[],ms=o.ms||[0],mh=o.mh||38;
+ a.push(X('hull','גוף הסירה','🚤',o.hc||'#6d4c41',[],'H',0,0,w,hh));
+ ms.forEach(x=>a.push(X('mast','תורן','📏','#5d4037',['hull'],'r',x,hh,2.5,mh)));
+ ms.forEach(x=>a.push(X('sail','מפרש','⛵',o.sc||'#fffde7',['*mast'],'s',x+1.5,hh+7,o.sw||24,mh-12,true,{msg:'אי אפשר מפרש בלי תורן!'})));
+ if(o.pirate){[-w/3,0,w/3].forEach(x=>a.push(X('cannon','תותח','💣','#37474f',['hull'],'o',x,hh-7,7,7)));ms.forEach(x=>a.push(X('flag','דגל פיראטים','🏴‍☠️','#212121',['*mast'],'e',x,hh+mh,11,11)))}
+ else{a.push(X('cabin','תא','🏠','#ffcc80',['hull'],'R',-w/4,hh,16,10),X('life','גלגל הצלה','🛟','#fff',['hull'],'e',w/4,hh,9,9))}
+ a.push(...REIN(['hull'],[[-w/3,hh/2],[-w/10,hh/2],[w/10,hh/2],[w/3,hh/2]],'חומר איטום','🧴'));return a};
+
+GEN.fly=function(o){const a=[];
+ switch(o.type){
+ case'plane':
+  a.push(X('body','גוף המטוס','✈️','#eceff1',[],'o',0,8,78,18),
+   X('gear','גלגלי נחיתה','🛞','#263238',['body'],'w',-14,0,8,8),X('gear','גלגלי נחיתה','🛞','#263238',['body'],'w',16,0,8,8),
+   X('wing','כנף','🪽','#90a4ae',['body'],'o',-2,13,46,6),X('wing','כנף','🪽','#78909c',['body'],'o',6,18,40,5),
+   X('tail','זנב','🔺','#e53935',['body'],'s',-40,18,16,22,true,{fl:true}),
+   X('engine','מנוע','⚙️','#546e7a',['body'],'R',-2,7,12,6));
+  [-18,-8,2,12].forEach(x=>a.push(X('window','חלון','🪟','#81d4fa',['body'],'o',x,14.5,5,5)));
+  a.push(X('cockpit','תא טייס','🪟','#4fc3f7',['body'],'d',30,19,12,7),X('prop','מדחף','🌀','#455a64',['body'],'B',40,17,10,2.5,true,{a:90,sp:true}),X('prop','מדחף','🌀','#455a64',['body'],'B',40,17,10,2.5,true,{a:270,sp:true}));
+  a.push(...REIN(['body'],[[-24,17],[-8,10],[10,10],[24,17]],'מסמרות','🔩'));break;
+ case'rocket':
+  a.push(X('body','גוף הטיל','🚀','#eceff1',[],'R',0,6,20,52),X('engine','מנוע','🔥','#546e7a',['body'],'R',0,0,12,8),X('fuel','דלק','⛽','#fbc02d',['engine'],'R',0,12,15,12),
+   X('nose','חרטום','🔺','#e53935',['body'],'t',0,58,20,20),
+   X('fin','סנפיר','🔺','#e53935',['body'],'s',-20,6,10,24,true,{fl:true}),X('fin','סנפיר','🔺','#e53935',['body'],'s',10,6,10,24),
+   X('window','חלון','🪟','#81d4fa',['body'],'o',0,40,9,9),X('window','חלון','🪟','#81d4fa',['body'],'o',0,28,9,9));
+  a.push(...REIN(['body'],[[-6,26],[6,26],[-6,52],[6,52]]));break;
+ case'heli':
+  a.push(X('skid','מגלשי נחיתה','📏','#455a64',[],'r',0,0,50,2.5),X('strut','תומך','📏','#455a64',['skid'],'r',-12,2.5,2,8),X('strut','תומך','📏','#455a64',['skid'],'r',12,2.5,2,8),
+   X('body','גוף','🚁','#ff7043',['*strut'],'o',0,10,46,24),X('window','חלון','🪟','#81d4fa',['body'],'o',8,19,14,10),
+   X('boom','זנב','📏','#ff8a65',['body'],'R',-34,20,34,5),X('trotor','מדחף זנב','🌀','#37474f',['boom'],'B',-50,22.5,8,2,true,{a:90,sp:true}),
+   X('mast','ציר','📏','#455a64',['body'],'r',0,34,3,6),X('rotor','להב','🌀','#cfd8dc',['mast'],'B',0,40,36,2.5,true,{a:0,sp:true}),X('rotor','להב','🌀','#cfd8dc',['mast'],'B',0,40,36,2.5,true,{a:180,sp:true}));
+  a.push(...REIN(['body'],[[-10,18],[10,16],[0,12],[0,30]]));break;
+ case'ufo':
+  [-20,0,20].forEach(x=>a.push(X('leg','רגל נחיתה','📏','#607d8b',['disc'],'r',x,0,2.5,11)));
+  a.unshift(X('disc','צלחת','🛸','#90a4ae',[],'o',0,10,72,18));
+  a.push(X('alien','חייזר','👽','#fff',['disc'],'e',0,22,14,14),X('dome','כיפה','🔵','rgba(128,222,234,.55)',['disc'],'d',0,21,30,18));
+  [-22,0,22].forEach((x,i)=>a.push(X('light','אורות','💡','#ffee58',['disc'],'o',x,i==1?12:14,5,5)));
+  a.push(...REIN(['disc'],[[-30,19],[-10,17],[10,17],[30,19]]));break;
+ case'ship':
+  a.push(X('body','גוף החללית','🛰️','#b0bec5',[],'R',0,10,28,44),X('nose','חרטום','🔴','#e53935',['body'],'d',0,54,28,24),
+   X('wing','כנף','🔺','#e53935',['body'],'s',-30,10,16,26,true,{fl:true}),X('wing','כנף','🔺','#e53935',['body'],'s',14,10,16,26),
+   X('solar','פאנל סולארי','🔷','#1565c0',['body'],'W',-30,40,18,9),X('solar','פאנל סולארי','🔷','#1565c0',['body'],'W',30,40,18,9));
+  [-8,0,8].forEach(x=>a.push(X('engine','מנוע','🔥','#546e7a',['body'],'R',x,2,7,9)));
+  a.push(X('window','חלון','🪟','#81d4fa',['body'],'o',0,38,9,9),X('window','חלון','🪟','#81d4fa',['body'],'o',0,25,9,9),X('ant','אנטנה','📡','#90a4ae',['nose'],'r',0,78,1.5,10),X('ball','נורה','🔴','#e53935',['ant'],'o',0,87,4,4));
+  a.push(...REIN(['body'],[[-8,18],[8,18],[-8,48],[8,48]]));break;
+ }
+ return a};
+
+GEN.stairs=function(){const a=[X('base','יסוד','🧱','#9e9e9e',[],'r',0,0,76,3)];
+ for(let i=0;i<6;i++)a.push(X('step','מדרגה','🧱',i%2?'#bcaaa4':'#d7ccc8',['base'],'r',-25+i*10,3,10,5*(i+1)));
+ a.push(X('post','עמוד מעקה','🏛️','#6d4c41',['*step'],'r',-27,8,2.5,9),X('post','עמוד מעקה','🏛️','#6d4c41',['*step'],'r',27,33,2.5,9));
+ a.push(X('rail','מעקה','📏','#455a64',['*post'],'l',-27,17,54,25,true,{t:2,msg:'אי אפשר מעקה בלי עמודים!'}));
+ a.push(...REIN(['base'],[[-34,1.5],[-12,1.5],[12,1.5],[34,1.5]]));return a};
+
+GEN.door=function(){const w=30,h=52,a=[X('frame','מסגרת','🚪','#6d4c41',[],'r',-w/2-2.5,0,5,h+5),X('frame','מסגרת','🚪','#6d4c41',[],'r',w/2+2.5,0,5,h+5),X('frame','מסגרת','🚪','#6d4c41',[],'r',0,h,w+10,5),
+ X('door','דלת','🚪','#c98a4b',['*frame'],'D',0,0,w,h,true,{msg:'אי אפשר דלת בלי מסגרת!',sw:true,nk:true}),
+ X('hinge','ציר','🔩','#ffd54f',['door'],'r',-w/2+1.4,10,2.2,6),X('hinge','ציר','🔩','#ffd54f',['door'],'r',-w/2+1.4,38,2.2,6),
+ X('lock','מנעול וידית','🔑','#ffd54f',['door'],'o',w/2-5,25,5,5)];
+ a.push(...REIN(['frame'],[[-w/2-2.5,8],[-w/2-2.5,h-6],[w/2+2.5,8],[w/2+2.5,h-6]]));return a};
+
+GEN.window=function(){const w=34,h=40,a=[X('sill','אדן','🪨','#bdbdbd',[],'r',0,0,w+16,4),X('frame','מסגרת','🪟','#6d4c41',['sill'],'r',-w/2,4,4,h),X('frame','מסגרת','🪟','#6d4c41',['sill'],'r',w/2,4,4,h),X('frame','מסגרת','🪟','#6d4c41',['sill'],'r',0,4+h,w+4,4),
+ X('glass','זכוכית','🪟','#81d4fa',['*frame'],'W',0,4,w-4,h,true,{msg:'אי אפשר זכוכית בלי מסגרת!'}),
+ X('shutter','תריס','🟩','#43a047',['*frame'],'D',-w/2-7,4,10,h+4,true,{nk:true,sw:true}),X('shutter','תריס','🟩','#43a047',['*frame'],'D',w/2+7,4,10,h+4,true,{nk:true,sw:true}),
+ X('latch','סגר','🔒','#ffd54f',['glass'],'o',0,4+h/2-1.5,4,4)];
+ a.push(...REIN(['frame'],[[-w/2,10],[-w/2,h-2],[w/2,10],[w/2,h-2]]));return a};
+
+GEN.fence=function(){const a=[];for(let i=0;i<5;i++)a.push(X('post','עמוד גדר','🏛️','#6d4c41',[],'r',-40+i*20,0,4.5,30));
+ a.push(X('rail','מסילה','📏','#a1887f',['*post'],'r',0,9,86,3,true,{msg:'אי אפשר מסילה בלי עמודים!'}),X('rail','מסילה','📏','#a1887f',['*post'],'r',0,20,86,3));
+ for(let i=0;i<8;i++)a.push(X('picket','קרש גדר','🪵','#fff3e0',['*rail'],'r',-35+i*10,3,6,26));
+ a.push(...REIN(['rail'],[[-30,10.5],[-10,10.5],[10,10.5],[30,10.5]],'מסמרים','🔨'));return a};
+
+GEN.tent=function(){const a=[X('pole','עמוד אוהל','📏','#8d6e63',[],'l',-24,0,28,48,true,{t:2.6}),X('pole','עמוד אוהל','📏','#8d6e63',[],'l',24,0,-28,48,true,{t:2.6}),
+ X('cloth','בד האוהל','⛺','#ff7043',['*pole'],'t',0,0,62,38,true,{msg:'אי אפשר בד בלי עמודים!'}),
+ X('flap','פתח כניסה','🚪','#bf360c',['cloth'],'t',0,0,16,24),
+ X('rope','חבל','🪢','#d7ccc8',['*pole'],'l',-2,44,-42,-44,true,{t:1,msg:'צריך עמודים קודם!'}),X('rope','חבל','🪢','#d7ccc8',['*pole'],'l',2,44,42,-44),
+ X('peg','יתד','📌','#455a64',['rope'],'r',-44,0,3,7),X('peg','יתד','📌','#455a64',['rope'],'r',44,0,3,7)];
+ a.push(...REIN(['cloth'],[[-26,3],[26,3],[-12,3],[12,3]],'מסמרים','🔨'));return a};
+
+GEN.swing=function(){const a=[];
+ [[-34,8],[-18,-8],[18,8],[34,-8]].forEach(q=>a.push(X('pole','עמוד נדנדה','📏','#8d6e63',[],'l',q[0],0,q[1],42,true,{t:3.2})));
+ a.push(X('beam','קורה עליונה','🪵','#6d4c41',['*pole'],'r',0,40,60,4,true,{msg:'אי אפשר קורה בלי עמודים!'}),
+  X('rope','חבל','🪢','#d7ccc8',['beam'],'l',-9,16,0,26,true,{t:1.2,pv:[0,42],msg:'צריך עמודים וקורה קודם!'}),X('rope','חבל','🪢','#d7ccc8',['beam'],'l',9,16,0,26,true,{t:1.2,pv:[0,42]}),
+  X('seat','מושב','🪑','#e65100',['*rope'],'R',0,12,26,4,true,{pv:[0,42]}));
+ a.push(...REIN(['beam'],[[-26,42],[26,42],[-34,2],[34,2]]));return a};
+
+GEN.slide=function(){const a=[X('pole','עמוד','📏','#8d6e63',[],'r',-36,0,3.5,46),X('pole','עמוד','📏','#8d6e63',[],'r',-20,0,3.5,46),
+ X('ladder','סולם','🪜','#6d4c41',['*pole'],'L',-46,0,9,30),
+ X('platform','פלטפורמה','🟫','#a1887f',['*pole'],'r',-28,30,26,3.5,true,{msg:'אי אפשר פלטפורמה בלי עמודים!'}),
+ X('roof','גג צל','☂️','#e53935',['*pole'],'t',-28,46,34,12,true,{msg:'אי אפשר גג בלי עמודים!'}),
+ X('slide','משטח החלקה','🛝','#ffb300',['*platform'],'l',-16,31,46,-31,true,{t:6,msg:'אי אפשר משטח בלי פלטפורמה!'}),
+ X('bumper','פגוש סיום','🟫','#795548',['slide'],'r',34,0,8,3)];
+ a.push(...REIN(['platform'],[[-38,31],[-18,31],[-28,31],[-24,31]]));return a};
+
+GEN.playground=function(){const a=[X('pole','עמוד מגדל','📏','#8d6e63',[],'r',-44,0,3.5,40),X('pole','עמוד מגדל','📏','#8d6e63',[],'r',-30,0,3.5,40),
+ X('ladder','סולם','🪜','#6d4c41',['*pole'],'L',-54,0,9,26),
+ X('platform','פלטפורמה','🟫','#a1887f',['*pole'],'r',-37,26,22,3.5,true,{msg:'אי אפשר פלטפורמה בלי עמודים!'}),
+ X('roof','גג','☂️','#e53935',['*pole'],'t',-37,40,30,11,true,{msg:'אי אפשר גג בלי עמודים!'}),
+ X('slide','מגלשה','🛝','#ffb300',['*platform'],'l',-26,27,30,-27,true,{t:5})];
+ [[8,8],[24,-8],[36,8],[52,-8]].forEach(q=>a.push(X('spole','עמוד נדנדה','📏','#8d6e63',[],'l',q[0],0,q[1],38,true,{t:3})));
+ a.push(X('beam','קורה','🪵','#6d4c41',['*spole'],'r',30,36,40,4,true,{msg:'אי אפשר קורה בלי עמודים!'}),
+  X('rope','חבל','🪢','#d7ccc8',['beam'],'l',24,14,0,22,true,{t:1.1,pv:[30,38],msg:'צריך עמודים וקורה קודם!'}),X('rope','חבל','🪢','#d7ccc8',['beam'],'l',36,14,0,22,true,{t:1.1,pv:[30,38]}),
+  X('seat','מושב','🪑','#e65100',['*rope'],'R',30,11,18,3.5,true,{pv:[30,38]}));
+ a.push(...REIN(['platform'],[[-46,28],[-28,28],[24,38],[36,38]]));return a};
+
+GEN.bike=function(){const a=[],f=(x,y,w,h)=>X('frame','שלדה','🚲','#e53935',[],'l',x,y,w,h,true,{t:2});
+ a.push(f(-20,9,16,17),f(-4,26,18,0),f(14,26,6,-17),f(-4,26,8,-17),f(-20,9,24,0));
+ a.push(X('wheel','גלגל','🛞','#263238',['*frame'],'w',-20,0,18,18,true,{msg:'אי אפשר גלגל בלי שלדה!'}),X('wheel','גלגל','🛞','#263238',['*frame'],'w',20,0,18,18),
+  X('seat','אוכף','🪑','#212121',['frame'],'R',-6,26,12,3),X('handle','כידון','📏','#455a64',['frame'],'l',14,26,3,9,true,{t:2}),X('grip','אחיזה','📏','#212121',['handle'],'r',17.5,35,8,2),
+  X('pedal','דוושה','🦶','#ff7043',['frame'],'R',4,6,8,3));
+ a.push(...REIN(['frame'],[[-4,26],[14,26],[4,9],[-20,9]]));return a};
+
+GEN.robot=function(){const a=[X('leg','רגל','🦿','#90a4ae',[],'R',-9,0,10,18),X('leg','רגל','🦿','#90a4ae',[],'R',9,0,10,18),
+ X('body','גוף','🤖','#42a5f5',['*leg'],'R',0,18,34,30,true,{msg:'אי אפשר גוף בלי רגליים!'}),
+ X('arm','זרוע','🦾','#90a4ae',['body'],'R',-24,22,8,24),X('arm','זרוע','🦾','#90a4ae',['body'],'R',24,22,8,24),
+ X('panel','לוח כפתורים','🔘','#fff59d',['body'],'R',0,26,18,12),
+ X('head','ראש','🙂','#b0bec5',['body'],'R',0,48,26,20),X('eye','עין','👁️','#00e5ff',['head'],'o',-6,55,7,7),X('eye','עין','👁️','#00e5ff',['head'],'o',6,55,7,7),
+ X('ant','אנטנה','📡','#90a4ae',['head'],'r',0,68,2,8),X('bulb','נורה','🔴','#e53935',['ant'],'o',0,75,5,5)];
+ a.push(...REIN(['body'],[[-14,22],[14,22],[-14,44],[14,44]]));return a};
+
+GEN.aquarium=function(){const a=[X('base','בסיס','🟫','#6d4c41',[],'r',0,0,76,4),X('sand','חול','🏖️','#ffe082',['base'],'r',0,4,70,4),
+ X('glass','זכוכית','🪟','rgba(129,212,250,.28)',['base'],'G',0,4,70,40,true,{msg:'אי אפשר זכוכית בלי בסיס!'}),X('glass','זכוכית','🪟','rgba(129,212,250,.35)',['base'],'G',-36,4,3,40),X('glass','זכוכית','🪟','rgba(129,212,250,.35)',['base'],'G',36,4,3,40),
+ X('water','מים','💧','rgba(41,182,246,.55)',['*glass'],'r',0,8,66,32,true,{msg:'אי אפשר מים בלי זכוכית!'}),
+ X('fish','דג','🐠','#fff',['water'],'e',-14,22,14,12),X('fish','דג','🐟','#fff',['water'],'e',12,28,14,12),X('fish','דג','🐡','#fff',['water'],'e',2,15,13,12),
+ X('plant','צמחים','🌿','#fff',['sand'],'e',-26,8,12,16),X('plant','צמחים','🌿','#fff',['sand'],'e',26,8,12,16),
+ X('lid','מכסה','🟫','#455a64',['*glass'],'r',0,44,74,3)];
+ a.push(...REIN(['glass'],[[-35,8],[35,8],[-35,40],[35,40]],'סיליקון','🧴'));return a};
+
+GEN.pool=function(){const a=[X('bottom','תחתית','🟫','#90a4ae',[],'r',0,0,76,4),X('wall','קיר בריכה','🧱','#78909c',['bottom'],'b',-36,4,4,18),X('wall','קיר בריכה','🧱','#78909c',['bottom'],'b',36,4,4,18),
+ X('water','מים','💧','rgba(41,182,246,.75)',['*wall'],'r',0,4,68,14,true,{msg:'אי אפשר מים בלי קירות!'}),
+ X('ladder','סולם','🪜','#cfd8dc',['*wall'],'L',42,0,6,24),X('duck','ברווזון','🦆','#fff',['water'],'e',-10,14,12,12),X('ball','כדור','🏐','#fff',['water'],'e',14,15,10,10)];
+ a.push(...REIN(['wall'],[[-36,8],[-36,18],[36,8],[36,18]],'סיליקון','🧴'));return a};
+
+GEN.zoo=function(){const a=[X('base','בסיס','🟫','#6d4c41',[],'r',0,0,62,4),X('lion','אריה','🦁','#fff',['base'],'e',0,4,24,24)];
+ for(let i=0;i<7;i++)a.push(X('bar','סורג','▮','#607d8b',['base'],'r',-27+i*9,4,2.5,38));
+ a.push(X('bartop','מסגרת עליונה','📏','#455a64',['*bar'],'r',0,42,62,3,true,{msg:'אי אפשר מסגרת בלי סורגים!'}),X('lock','מנעול','🔒','#fff',['bartop'],'e',24,20,7,7),X('sign','שלט','🪧','#fff',['base'],'e',-36,4,9,12));
+ a.push(...REIN(['bar'],[[-27,8],[27,8],[-27,38],[27,38]]));return a};
+
+GEN.oven=function(){const a=[];
+ for(let r=0;r<2;r++)for(let i=0;i<3;i++)a.push(X('brick','לבנה','🧱',r?'#d84315':'#bf360c',[],'b',-18+i*18,r*8,17,8));
+ a.push(X('floor','רצפת תנור','🟫','#8d6e63',['*brick'],'r',0,16,56,3,true,{msg:'אי אפשר רצפה בלי לבנים!'}),
+  X('dome','כיפה','🏺','#a1887f',['floor'],'d',0,19,52,32),X('opening','פתח','⚫','#212121',['dome'],'d',0,19,18,13),
+  X('chimney','ארובה','🏭','#8d6e63',['dome'],'r',14,40,8,14),X('pizza','פיצה','🍕','#fff',['opening'],'e',0,19,12,10));
+ a.push(...REIN(['brick'],[[-26,4],[26,4],[-26,12],[26,12]]));return a};
+
+GEN.lamp=function(){const a=[X('base','בסיס','⚫','#37474f',[],'o',0,0,28,6),X('stem','עמוד','📏','#90a4ae',['base'],'r',0,6,3,40),
+ X('bulb','נורה','💡','#fff59d',['stem'],'o',0,37,9,9),X('shade','אהיל','🔺','#ffb74d',['*stem'],'t',0,42,32,18,true,{msg:'אי אפשר אהיל בלי עמוד!'}),
+ X('cord','כבל','🔌','#212121',['base'],'l',14,3,16,-1,true,{t:1}),X('plug','תקע','🔌','#fff',['cord'],'e',33,0,7,7)];
+ a.push(...REIN(['base'],[[-9,3],[9,3],[0,3],[0,20]]));return a};
+
+GEN.mirror=function(){const a=[X('foot','רגל תחתונה','🟫','#6d4c41',[],'r',-14,0,12,3),X('foot','רגל תחתונה','🟫','#6d4c41',[],'r',14,0,12,3),
+ X('post','עמוד','📏','#8d6e63',['*foot'],'r',-14,3,3,52),X('post','עמוד','📏','#8d6e63',['*foot'],'r',14,3,3,52),
+ X('frame','מסגרת','🖼️','#8d5a2b',['*post'],'o',0,10,38,46,true,{msg:'אי אפשר מסגרת בלי עמודים!'}),X('mirror','מראה','🪞','#e1f5fe',['frame'],'o',0,13,32,40),
+ X('knob','בורג כיוון','⚙️','#ffd54f',['*post'],'o',-14,30,4,4),X('knob','בורג כיוון','⚙️','#ffd54f',['*post'],'o',14,30,4,4)];
+ a.push(...REIN(['post'],[[-14,8],[14,8],[-14,50],[14,50]]));return a};
+
+GEN.sub=function(){const a=[X('hull','גוף הצוללת','⚓','#fdd835',[],'o',0,0,78,28),
+ X('prop','מדחף','🌀','#455a64',['hull'],'B',-40,14,12,3,true,{a:90,sp:true}),X('prop','מדחף','🌀','#455a64',['hull'],'B',-40,14,12,3,true,{a:270,sp:true}),
+ X('tower','צריח','🗼','#f9a825',['hull'],'R',2,26,18,12,true,{msg:'אי אפשר צריח בלי גוף!'}),X('peri','פריסקופ','🔭','#546e7a',['tower'],'r',5,38,2.5,14),
+ X('window','אשנב','🔵','#81d4fa',['hull'],'o',-18,10.5,7,7),X('window','אשנב','🔵','#81d4fa',['hull'],'o',0,10.5,7,7),X('window','אשנב','🔵','#81d4fa',['hull'],'o',18,10.5,7,7),
+ X('fin','סנפיר','🔺','#f9a825',['hull'],'s',-46,12,10,16,true,{fl:true})];
+ a.push(...REIN(['hull'],[[-28,14],[-10,20],[10,20],[28,14]],'חומר איטום','🧴'));return a};
+
+/* ---------- 75 הבניות ---------- */
+const BUILDS=[];
+const B=(n,e,cat,df,gen,test,scene,o)=>BUILDS.push({id:BUILDS.length+1,n,e,cat,df,gen,test,scene,o:o||{}});
+const IC=(k,n,e,nd,x,y,w,h,s)=>X(k,n,e,'#fff',nd,s||'e',x,y,w,h);
+B('גשר','🌉','bld',2,'bridge','bridge','forest');
+B('שולחן','🍽️','fur',1,'table','weight','room',{w:58,h:26,ex:(w,h,tt)=>[IC('vase','אגרטל','🏺',['top'],0,h+tt,10,13)]});
+B('ארון','🗄️','fur',2,'cab','closet','room',{w:46,h:62,sh:3,dr:2});
+B('מדף','📐','fur',1,'table','load','room',{w:56,h:8,tt:4,legs:2,lw:3,ln:'תומך',tn:'לוח מדף',ld:['📚','🪴'],ex:(w,h,tt)=>[IC('book','ספרים','📚',['top'],-14,h+tt,15,13),IC('plant','עציץ','🪴',['top'],14,h+tt,13,15)]});
+B('כיסא','🪑','fur',1,'table','sit','room',{w:26,h:16,tt:4,lw:3,ex:(w,h,tt)=>[X('back','משענת','🪑','#8d5a2b',['top'],'r',-w/2+2,h+tt,3,22),X('back','משענת','🪑','#8d5a2b',['top'],'r',w/2-2,h+tt,3,22),X('rail','קרש גב','🪵','#b9783f',['*back'],'r',0,h+tt+16,w,5)]});
+B('בית','🏠','bld',2,'house','rain','garden',{w:64,fh:26,win:2,roof:'t',ex2:(w,top)=>[X('chimney','ארובה','🏭','#8d6e63',['roof'],'r',w/4,top+4,7,15)]});
+B('מגדל','🗼','bld',2,'tower','wind','forest',{w:24,n:5,bh:9,top:'cone',cols:['#bdbdbd','#9e9e9e'],nw:2});
+B('מדרגות','🪜','bld',2,'stairs','walk','garden');
+B('מיטה','🛏️','fur',2,'table','sit','room',{w:84,h:10,tt:5,lw:5,ex:(w,h,tt)=>[X('head','לוח ראש','🪵','#6d4c41',['*leg'],'r',-w/2+2.5,h,5,30),X('mat','מזרן','🛏️','#64b5f6',['top'],'R',3,h+tt,w-12,9),X('pillow','כרית','☁️','#fff',['mat'],'R',-w/2+14,h+tt+9,14,5),X('blanket','שמיכה','🧣','#ef5350',['mat'],'R',12,h+tt+9,38,3)]});
+B('שולחן עבודה','💼','fur',2,'table','weight','room',{w:66,h:28,tt:4,legs:2,lw:8,ln:'צד שולחן',tn:'משטח כתיבה',ex:(w,h,tt)=>[X('drawer','מגירה','🗄️','#a1887f',['*leg'],'g',-11,h-9,20,8),X('drawer','מגירה','🗄️','#a1887f',['*leg'],'g',11,h-9,20,8),IC('lamp','מנורת שולחן','💡',['top'],-20,h+tt,10,12),IC('book','ספר','📘',['top'],18,h+tt,10,10)]});
+B('דלת','🚪','bld',2,'door','open','room');
+B('חלון','🪟','bld',2,'window','open','room');
+B('גדר','🚧','bld',2,'fence','wind','garden');
+B('בית כלב','🐕','bld',1,'house','rain','garden',{w:34,fh:18,g:12,win:0,roof:'t',rh:14,rc:'#6d4c41',wc:'#ffcc80',ex2:(w)=>[IC('dog','כלב','🐕',['door'],w/2+14,0,16,16)]});
+B('בית עץ','🌳','bld',3,'house','wind','forest',{w:44,fh:22,g:12,win:1,roof:'t',y0:34,rc:'#2e7d32',wc:'#a1887f',fnd:['trunk'],pre:[X('trunk','גזע','🌳','#6d4c41',[],'r',0,0,14,34),X('crown','צמרת','🌿','#388e3c',['trunk'],'o',0,22,72,40)],ex2:()=>[X('ladder','סולם','🪜','#8d6e63',['found'],'L',-30,0,8,38)]});
+B('מוסך','🚘','bld',2,'house','rain','road',{w:72,fh:26,g:36,win:0,roof:'f',wc:'#b0bec5',rc:'#546e7a',ex2:(w,top)=>[IC('sign','שלט','🚗',['roof'],0,top+4,14,14)]});
+B('נדנדה','🎠','fun',2,'swing','sway','garden');
+B('מגלשה','🛝','fun',2,'slide','slide','garden');
+B('מכונית','🚗','veh',2,'veh','drive','road',{w:62,wr:7,wn:2,bh:10});
+B('סירה','⛵','veh',2,'boat','float','sea',{w:58,ms:[0],mh:40,sw:24});
+B('מטוס','✈️','veh',3,'fly','fly','sky',{type:'plane'});
+B('טיל','🚀','veh',4,'fly','fly','space',{type:'rocket'});
+B('רובוט','🤖','fun',3,'robot','drive','city');
+B('טירה','🏰','bld',4,'house','shake','sky',{w:70,fl:2,fh:22,g:16,win:2,roof:'c',wc:'#bdbdbd',rc:'#757575',ex:(w,top)=>[X('ctower','צריח צד','🏰','#9e9e9e',['*wall'],'b',-w/2-6,0,14,top+10),X('ctower','צריח צד','🏰','#9e9e9e',['*wall'],'b',w/2+6,0,14,top+10)],ex2:(w,top)=>[X('cap','חרוט צריח','🔺','#e53935',['*ctower'],'t',-w/2-6,top+10,18,14),X('cap','חרוט צריח','🔺','#e53935',['*ctower'],'t',w/2+6,top+10,18,14),IC('flag','דגל','🚩',['cap'],0,top+6,9,9)]});
+B('בריכה','🏊','fun',2,'pool','fill','garden');
+B('מטבח','🍳','fur',3,'cab','heat','room',{w:84,h:34,sh:1,dr:3,col:'#90a4ae',dc:'#eceff1',ex2:(w,h,y0)=>[X('sink','כיור','🚰','#78909c',['top'],'R',-24,y0+h,22,4),IC('faucet','ברז','🚰',['sink'],-24,y0+h+4,8,10),X('stove','כיריים','🔥','#455a64',['top'],'R',10,y0+h,24,4),IC('pot','סיר','🍲',['stove'],10,y0+h+4,12,10),X('fridge','מקרר','🧊','#cfd8dc',['*side'],'D',w/2+10,0,16,46,true,{nk:true})]});
+B('חדר אמבטיה','🛁','fur',3,'house','fill','room',{w:62,fh:30,win:1,roof:'f',wc:'#b3e5fc',rc:'#78909c',ex:(w,top,fy)=>[IC('toilet','אסלה','🚽',['*wall'],-20,fy,13,15),IC('shower','מקלחת','🚿',['*wall'],20,fy+6,15,18)]});
+B('מנורה','💡','fur',1,'lamp','power','room');
+B('ספסל','🪵','fur',1,'table','sit','garden',{w:64,h:14,tt:4,lw:5,legs:2,tn:'ישיבה',ex:(w,h,tt)=>[X('post','עמוד משענת','🏛️','#8d5a2b',['top'],'r',-w/2+4,h+tt,3,13),X('post','עמוד משענת','🏛️','#8d5a2b',['top'],'r',w/2-4,h+tt,3,13),X('back','משענת','🪵','#8d5a2b',['*post'],'r',0,h+tt+8,w,5)]});
+B('אוהל','⛺','bld',2,'tent','wind','forest');
+B('בקתה','🛖','bld',2,'house','rain','snow',{w:58,fh:22,win:2,roof:'t',rc:'#5d4037',wc:'#a1887f',ex2:(w,top)=>[X('chimney','ארובה','🏭','#8d6e63',['roof'],'r',w/4,top+3,7,14)]});
+B('מגדלור','🔦','bld',3,'tower','wind','sea',{w:22,n:5,bh:10,tp:.25,top:'light',cols:['#e53935','#ffffff'],bs:'r',nw:2});
+B('טחנת רוח','🌬️','bld',3,'tower','wind','garden',{w:26,n:4,bh:10,tp:.35,top:'blades',cols:['#fff3e0','#ffe0b2'],nw:1});
+B('גשר תלוי','🌁','bld',4,'bridge2','bridge','desert');
+B('גורד שחקים','🏙️','bld',4,'tower','shake','city',{w:28,n:9,bh:7,tp:.12,top:'ant',cols:['#78909c','#90a4ae'],bs:'K'});
+B('גן שעשועים','🎡','fun',4,'playground','sway','garden');
+B('אופניים','🚲','veh',3,'bike','drive','road');
+B('רכבת','🚂','veh',3,'veh','drive','road',{w:104,wr:6,wn:6,cars:2});
+B('מסוק','🚁','veh',4,'fly','fly','sky',{type:'heli'});
+B('חללית','🛰️','veh',5,'fly','fly','space',{type:'ship'});
+B('אקווריום','🐠','fun',3,'aquarium','fill','room');
+B('חממה','🌱','bld',3,'house','rain','garden',{w:70,fh:22,win:3,roof:'d',wc:'#c8e6c9',rc:'#a5d6a7',ex:(w,top,fy)=>[IC('plant','צמחים','🌱',['*wall'],-22,fy,14,14),IC('plant','צמחים','🌱',['*wall'],22,fy,14,14)]});
+B('מאפייה','🥐','bld',3,'house','heat','city',{w:60,fh:26,win:2,roof:'t',rc:'#8d6e63',wc:'#ffe0b2',ex2:(w,top)=>[IC('sign','שלט','🥐',['roof'],0,top+2,16,14)]});
+B('בית ספר','🏫','bld',3,'house','shake','city',{w:84,fl:2,fh:20,win:4,roof:'t',rh:12,rc:'#c62828',wc:'#ffcc80',ex2:(w,top)=>[IC('clock','שעון','🕒',['roof'],0,top+1,10,10),IC('flag','דגל','🏳️',['roof'],w/4,top+6,10,10)]});
+B('בית חולים','🏥','bld',4,'house','shake','city',{w:84,fl:3,fh:18,win:4,roof:'f',wc:'#eceff1',rc:'#90a4ae',ex2:(w,top)=>[IC('cross','צלב אדום','➕',['roof'],0,top+4,14,14),IC('ambulance','אמבולנס','🚑',['door'],w/2+14,0,22,16)]});
+B('תחנת כיבוי אש','🚒','bld',3,'house','heat','city',{w:76,fh:30,g:32,win:2,roof:'f',wc:'#ef5350',rc:'#b71c1c',ex2:(w,top)=>[IC('siren','סירנה','🚨',['roof'],-w/4,top+4,12,12),IC('sign','כבאים','🔥',['roof'],w/4,top+4,12,12)]});
+B('תחנת משטרה','🚓','bld',3,'house','wind','city',{w:70,fl:2,fh:20,win:4,roof:'f',wc:'#90caf9',rc:'#1565c0',ex2:(w,top)=>[IC('siren','סירנה','🚨',['roof'],-w/4,top+4,12,12),IC('badge','תג','⭐',['roof'],w/4,top+4,12,12)]});
+B('חנות','🏪','bld',2,'house','load','city',{w:56,fh:26,win:2,roof:'f',wc:'#ffe082',rc:'#f57f17',ex:(w,top,fy,fh)=>[X('awning','סוכך','🏪','#e53935',['*wall'],'r',0,fy+fh-7,w+8,6)],ex2:(w,top)=>[IC('sign','שלט','🛍️',['roof'],0,top+4,14,14)]});
+B('מסעדה','🍴','bld',3,'house','heat','city',{w:64,fh:26,win:2,roof:'t',rc:'#6a1b9a',wc:'#ffe0b2',ex2:(w,top)=>[IC('sign','שלט','🍴',['roof'],0,top+4,14,14),X('chimney','ארובה','🏭','#8d6e63',['roof'],'r',w/4,top+3,7,14)]});
+B('קולנוע','🎬','bld',3,'house','shake','city',{w:78,fh:30,g:20,win:0,roof:'f',wc:'#512da8',rc:'#311b92',ex2:(w,top)=>[IC('sign','שלט קולנוע','🎬',['roof'],0,top+4,16,14),IC('popcorn','פופקורן','🍿',['door'],-w/2-8,0,12,12)]});
+B('ספרייה','📖','bld',3,'house','load','city',{w:72,fl:2,fh:20,win:4,roof:'t',rh:12,rc:'#37474f',wc:'#d7ccc8',ex2:(w,top)=>[IC('sign','שלט','📖',['roof'],0,top+1,12,12)]});
+B('מוזיאון','🏛️','bld',4,'house','shake','city',{w:84,fh:30,g:20,win:0,roof:'t',rh:14,rc:'#bcaaa4',wc:'#efebe9',ex:(w,top,fy,fh)=>[-34,-20,20,34].map(x=>X('column','עמוד','🏛️','#fafafa',['*wall'],'r',x,fy,5,fh)),ex2:(w,top)=>[IC('statue','פסל','🗿',['roof'],0,top+4,12,12)]});
+B('כלוב לגן חיות','🦁','fun',3,'zoo','shake','jungle');
+B('אסם חווה','🐄','bld',3,'house','load','garden',{w:72,fh:32,g:26,win:1,roof:'t',rh:20,rc:'#5d4037',wc:'#c62828',ex:(w)=>[IC('hay','חציר','🌾',['*wall'],-w/2-9,0,14,14)]});
+B('לול תרנגולות','🐔','bld',2,'house','rain','garden',{w:44,fh:20,g:10,win:0,roof:'t',rh:14,rc:'#ef6c00',wc:'#ffe0b2',ex2:(w)=>[IC('hen','תרנגולת','🐔',['door'],-w/2-10,0,14,14),IC('egg','ביצה','🥚',['hen'],w/2+8,0,8,8)]});
+B('תנור פיצה','🍕','bld',3,'oven','heat','garden');
+B('מחשב','💻','fur',3,'table','power','room',{w:64,h:26,tt:4,legs:2,lw:7,ex:(w,h,tt)=>[X('stand','בסיס מסך','📏','#546e7a',['top'],'r',0,h+tt,10,4),X('monitor','מסך','🖥️','#263238',['stand'],'T',0,h+tt+4,34,22),X('kb','מקלדת','⌨️','#cfd8dc',['top'],'R',-2,h+tt,22,2.5),IC('mouse','עכבר','🖱️',['top'],16,h+tt,7,7)]});
+B('מעמד לטלפון','📱','fur',1,'table','weight','room',{w:24,h:8,tt:3,legs:2,lw:3,ex:(w,h,tt)=>[X('phone','טלפון','📱','#263238',['top'],'T',0,h+tt,9,15),IC('charger','מטען','🔌',['top'],-8,h+tt,7,7)]});
+B('ארון ספרים','📚','fur',3,'cab','load','room',{w:52,h:60,sh:4,dr:0,col:'#6d4c41',dc:'#a1887f',ex:(w,h,y0,sy)=>{const r=[];for(let i=0;i<4;i++){r.push(IC('book','ספרים','📚',['shelf'],-10,sy[i],14,12),IC('book','ספרים','📚',['shelf'],10,sy[i],14,12))}return r}});
+B('מעמד למראה','🪞','fur',2,'mirror','shake','room');
+B('ספה','🛋️','fur',2,'table','sit','room',{w:84,h:8,tt:9,lw:5,tc:'#e57373',ex:(w,h,tt)=>[X('back','גב הספה','🛋️','#c62828',['top'],'R',0,h+tt,w,18),X('arm','ידית צד','🛋️','#c62828',['top'],'R',-w/2+4.5,h+tt,9,12),X('arm','ידית צד','🛋️','#c62828',['top'],'R',w/2-4.5,h+tt,9,12),X('cushion','כרית ישיבה','🟥','#ef9a9a',['top'],'R',-18,h+tt,30,6),X('cushion','כרית ישיבה','🟥','#ef9a9a',['top'],'R',18,h+tt,30,6)]});
+B('מעמד לטלוויזיה','📺','fur',2,'table','weight','room',{w:70,h:18,tt:4,legs:2,lw:6,ex:(w,h,tt)=>[X('shelf','מדף','📏','#8d5a2b',['*leg'],'r',0,6,w-12,2.5),X('tv','טלוויזיה','📺','#263238',['top'],'T',0,h+tt,34,22),IC('game','קונסולה','🎮',['top'],-26,h+tt,9,7)]});
+B('שולחן קפה','☕','fur',1,'table','weight','room',{w:50,h:15,tt:4,ex:(w,h,tt)=>[X('shelf','מדף תחתון','📏','#8d5a2b',['*leg'],'r',0,4,w-8,2.5),IC('cup','כוס קפה','☕',['top'],8,h+tt,10,10)]});
+B('שולחן אוכל','🥘','fur',2,'table','load','room',{w:82,h:30,tt:5,ex:(w,h,tt)=>[-24,0,24].map(x=>IC('plate','צלחת','🍽️',['top'],x,h+tt,12,12))});
+B('מיטת קומותיים','🛌','fur',3,'table','sit','room',{w:76,h:12,tt:4,ex:(w,h,tt)=>[X('post','עמוד מיטה','🏛️','#6d4c41',['*leg'],'r',-w/2+2,h+tt,3.5,38),X('post','עמוד מיטה','🏛️','#6d4c41',['*leg'],'r',w/2-2,h+tt,3.5,38),X('mat','מזרן תחתון','🛏️','#64b5f6',['top'],'R',0,h+tt,w-10,6),X('upper','מסגרת עליונה','🪵','#a1887f',['*post'],'r',0,h+tt+26,w,4),X('mat2','מזרן עליון','🛏️','#81c784',['upper'],'R',0,h+tt+30,w-10,6),X('ladder','סולם','🪜','#8d6e63',['upper'],'L',w/2+6,0,7,h+tt+30)]});
+B('ארון בגדים 2','👔','fur',3,'cab','closet','room',{w:64,h:68,sh:1,dr:3,ex:(w,h,y0)=>[X('rod','מוט קולבים','➖','#b0bec5',['*side'],'r',0,y0+h-14,w-6,1.8),IC('hanger','קולבים','👔',['rod'],-14,y0+h-32,14,16),IC('hanger','קולבים','👔',['rod'],14,y0+h-32,14,16)]});
+B('מעמד נעליים','👟','fur',1,'cab','load','room',{w:46,h:28,sh:2,dr:0,ex:(w,h,y0,sy)=>[IC('shoe','נעליים','👟',['shelf'],-10,sy[0],11,8),IC('shoe','נעליים','👟',['shelf'],10,sy[0],11,8),IC('shoe','נעליים','👟',['shelf'],-10,sy[1],11,8),IC('shoe','נעליים','👟',['shelf'],10,sy[1],11,8)]});
+B('ארגז צעצועים','🧸','fur',1,'cab','load','room',{w:48,h:24,sh:0,dr:1,dn:'מכסה',ex2:(w,h,y0)=>[IC('toy','צעצועים','🧸',['top'],-10,y0+h,14,14),IC('toy','צעצועים','🚂',['top'],10,y0+h,12,12)]});
+B('תיבת דואר','📬','bld',1,'cab','rain','garden',{y0:26,w:26,h:18,sh:0,dr:1,dn:'דלתית',bnd:['post'],pre:[X('post','עמוד','🏛️','#8d6e63',[],'r',0,0,5,26)],ex2:(w,h,y0)=>[X('flagm','דגל','🚩','#e53935',['*side'],'r',w/2+2,y0+h-2,2.5,9),IC('letter','מכתב','✉️',['top'],0,y0+h,12,10)]});
+B('בית ציפורים','🐦','fun',1,'cab','wind','forest',{y0:28,w:24,h:24,sh:0,dr:0,col:'#a1887f',bnd:['post'],pre:[X('post','עמוד','🏛️','#8d6e63',[],'r',0,0,5,28)],ex:(w,h,y0)=>[X('hole','פתח כניסה','⚫','#212121',['*side'],'o',0,y0+h*.4,8,8),X('perch','מוט ישיבה','📏','#6d4c41',['hole'],'r',0,y0+h*.4-3,10,1.5)],ex2:(w,h,y0)=>[X('roof','גג','🏠','#d84315',['*top'],'t',0,y0+h,w+8,14,true,{msg:'אי אפשר גג בלי קירות!'}),IC('bird','ציפור','🐦',['roof'],0,y0+h+10,10,10)]});
+B('בית איש שלג','⛄','fun',2,'house','wind','snow',{w:56,fh:24,g:14,win:1,roof:'d',wc:'#e1f5fe',rc:'#ffffff',ex:(w)=>[X('ball','כדור שלג','⚪','#fff',['*wall'],'o',-w/2-14,0,18,18),X('ball','כדור שלג','⚪','#fff',['*wall'],'o',-w/2-14,17,13,13),IC('hat','כובע','🎩',['*ball'],-w/2-14,29,12,12)]});
+B('ספינת פיראטים','🏴‍☠️','veh',4,'boat','float','sea',{w:92,hh:16,ms:[-20,22],mh:46,sw:26,hc:'#3e2723',pirate:true});
+B('צוללת','⚓','veh',4,'sub','dive','sea');
+B('צלחת מעופפת','🛸','veh',3,'fly','fly','space',{type:'ufo'});
+B('בית דרקון','🐉','fun',5,'house','heat','jungle',{w:64,fl:2,fh:22,g:16,win:2,roof:'t',rh:20,rc:'#6a1b9a',wc:'#7e57c2',ex2:(w,top)=>[IC('dragon','דרקון','🐉',['roof'],0,top+8,30,26),IC('fire','אש','🔥',['dragon'],-26,top+12,14,14)]});
+if(BUILDS.length!==75)console.error('BUILDS count',BUILDS.length);
+
+/* ---------- ליבת משחק ---------- */
+let S={};
+function calcBB(parts){let a=1e9,b=-1e9,m=0;for(const p of parts){let x0,x1,y1;if(p.s==='l'||p.s==='s'){x0=Math.min(p.x,p.x+p.w);x1=Math.max(p.x,p.x+p.w);y1=Math.max(p.y,p.y+p.h)}else if(p.s==='B'){x0=p.x-p.w;x1=p.x+p.w;y1=p.y+p.w}else{x0=p.x-p.w/2;x1=p.x+p.w/2;y1=p.y+p.h}a=Math.min(a,x0);b=Math.max(b,x1);m=Math.max(m,y1)}return{minX:a,maxX:b,w:b-a,h:m,cx:(a+b)/2}}
+function addTraps(){if(S.diff==='easy')return;const cnt=S.diff==='medium'?3:5,q=S.diff==='medium'?2:3;
+ TRAPS.slice().sort(()=>Math.random()-.5).slice(0,cnt).forEach(t=>{S.stock[t.k]=q;S.mats.splice(Math.floor(Math.random()*(S.mats.length+1)),0,{k:t.k,n:t.n,e:t.e,trap:true,nd:[]})})}
+function initBuild(b,diff){
+ S={b,id:b.id,diff,mode:b.test==='bridge'?'bridge':'build',placed:[],hist:[],traps:[],stock:{},mats:[],undos:0,testing:false,test:null,over:false,swa:0,swf:1,wrot:0,fillk:1,glow:0,spin:0,level:1,cam:null};
+ if(S.mode==='bridge'){S.level=b.gen==='bridge'?save.bridgeLevel:1;S.parts=[];bridgeInit()}
+ else{S.parts=GEN[b.gen](b.o);S.placed=S.parts.map(()=>0);
+  S.parts.forEach(p=>{let m=S.mats.find(q=>q.k===p.k);if(!m){m={k:p.k,n:p.n,e:p.e,nd:p.nd,msg:p.msg,R:0,O:0};S.mats.push(m)}p.req?m.R++:m.O++});
+  S.mats.forEach((m,i)=>{S.stock[m.k]=m.R?(diff==='easy'?m.R+Math.ceil(m.R*.5)+1:diff==='medium'?m.R+(i%2?0:1):m.R):(diff==='medium'?3:4)});
+  S.bb=calcBB(S.parts)}
+ addTraps()}
+function missing(m){const r=[];for(const nd of m.nd){const all=nd[0]==='*',k=all?nd.slice(1):nd;const idx=[];S.parts.forEach((p,i)=>{if(p.k===k)idx.push(i)});const pl=idx.filter(i=>S.placed[i]).length;if(all?pl<idx.length:pl<1){const mm=S.mats.find(q=>q.k===k);r.push(mm?mm.n:k)}}return r}
+function buildPlace(k){const m=S.mats.find(x=>x.k===k),miss=missing(m);
+ if(miss.length)return{ok:false,msg:m.msg||'צריך קודם: '+miss.join(', ')+'!'};
+ const i=S.parts.findIndex((p,ix)=>p.k===k&&!S.placed[ix]);
+ if(i<0)return{ok:false,soft:true,msg:'כבר הנחת את כל ה'+m.n+' הדרושים ✔'};
+ S.placed[i]=performance.now();return{ok:true,act:{k,i}}}
+function allPlaced(m){if(S.mode==='bridge'){const br=S.br;if(m.k==='plank'||m.k==='steel')return br.segs.every(s=>s.m);if(m.k==='pole')return br.slots.every(s=>s.p);return false}return S.parts.every((p,i)=>p.k!==m.k||S.placed[i])}
+function surfY(x){let best=0;S.parts.forEach((p,i)=>{if(!S.placed[i])return;const dx=Math.abs(x-p.x),hw=p.w/2;if('rRbDgTKC'.includes(p.s)||p.s==='H'){if(dx<=hw)best=Math.max(best,p.y+p.h)}else if(p.s==='t'){if(dx<=hw)best=Math.max(best,p.y+p.h*(1-dx/hw))}else if(p.s==='d'||p.s==='o'){if(dx<=hw)best=Math.max(best,p.y+(p.s==='o'?p.h/2:0)+p.h*(p.s==='o'?.5:1)*Math.sqrt(1-(dx/hw)*(dx/hw)))}});return best}
+
+/* ---------- גשר: ליבה ---------- */
+function bridgeInit(){const lv=S.level,susp=S.b.gen==='bridge2',d=S.diff;
+ const N=susp?10:6+2*Math.min(Math.floor((lv-1)/5),3)+Math.floor(((lv-1)%5)/2),segW=8,G=N*segW;
+ const bi=susp?BIOMES[4]:BIOMES[(lv-1)%5],w=(susp?3.2:Math.min(3+.2*(lv-1),5.5))*({easy:.8,medium:1,hard:1.3}[d]);
+ const br={N,segW,G,bi,w,susp,segs:Array.from({length:N},()=>({m:null,nails:0,ropes:0})),slots:[],car:null,done:false,stat:[]};
+ if(susp)br.slots=[{x:-G/2-7,j:0,p:0},{x:G/2+7,j:N,p:0}];
+ else{const q=[[0,N]],ord=[];while(q.length){const [a,b]=q.shift();if(b-a<2)continue;const m=(a+b)>>1;ord.push(m);q.push([a,m],[m,b])}br.slots=ord.map(j=>({j,x:-G/2+j*segW,p:0}))}
+ S.br=br;
+ S.mats=[{k:'plank',n:'קרש עץ',e:'🪵'},{k:'steel',n:'קורת פלדה',e:'🏗️'},{k:'pole',n:susp?'מגדל תלייה':'עמוד תמיכה',e:'🏛️'},{k:'rope',n:'חבל',e:'🪢'},{k:'nail',n:'מסמרים',e:'🔨'}];
+ const poles=susp?2:(d==='easy'?Math.floor(N/2)+1:d==='medium'?Math.floor(N/2):Math.floor((N-1)/2));
+ S.stock={plank:d==='easy'?N+2:d==='medium'?N+1:N-2,steel:d==='easy'?(susp?2:3):2,pole:poles,rope:d==='easy'?(susp?N+2:N):d==='medium'?(susp?N:N-1):N-2,nail:d==='easy'?2*N:d==='medium'?N+2:N};
+ S.bb=null}
+function brPolesOK(){const br=S.br;return br.susp?br.slots.every(s=>s.p):br.slots.some(s=>s.p)}
+function brMissing(k){const br=S.br,r=[];if(k==='steel'&&!br.slots.some(s=>s.p))r.push('עמוד');if(k==='rope'&&!brPolesOK())r.push(br.susp?'שני מגדלים':'עמודים');if(k==='nail'&&!br.segs.some(s=>s.m==='wood'))r.push('קרש עץ');return r}
+const BRMSG={steel:'קורות פלדה צריכות עמודים קודם!',rope:'צריך עמודים קודם!',nail:'אין קרש למסמרים – הנח קרש קודם!'};
+function brStatus(){const br=S.br,N=br.N,sup=new Array(N+1).fill(false);sup[0]=sup[N]=true;if(!br.susp)br.slots.forEach(s=>{if(s.p)sup[s.j]=true});
+ return br.segs.map((sg,i)=>{if(!sg.m)return null;let sl=i;while(sl>0&&!sup[sl])sl--;let sr=i+1;while(sr<N&&!sup[sr])sr++;
+  const k=Math.max(0,Math.min(i-sl,sr-(i+1))),dem=br.w*(br.susp?.6+.25*k:.6+.4*k+.1*k*k);
+  const str=(sg.m==='steel'?9:4+Math.min(2,sg.nails)*.8)+sg.ropes*(br.susp?2.5:1.5);return dem/str})}
+function brPlace(k){const br=S.br,miss=brMissing(k);if(miss.length)return{ok:false,msg:BRMSG[k]||('צריך קודם: '+miss.join(', ')+'!')};let act=null;
+ if(k==='plank'||k==='steel'){const i=br.segs.findIndex(s=>!s.m);if(i<0)return{ok:false,soft:true,msg:'הגשר כבר בנוי עד הסוף!'};br.segs[i]={m:k==='plank'?'wood':'steel',nails:0,ropes:0,t:performance.now()};act={k,i}}
+ else if(k==='pole'){const i=br.slots.findIndex(s=>!s.p);if(i<0)return{ok:false,soft:true,msg:'אין עוד מקום לעמודים!'};br.slots[i].p=performance.now();act={k,i}}
+ else if(k==='rope'){const st=brStatus();let bi=-1,bv=-1;br.segs.forEach((s,i)=>{if(s.m&&s.ropes<3&&st[i]>bv){bv=st[i];bi=i}});if(bi<0)return{ok:false,soft:true,msg:'אין איפה לקשור – בנה קודם חלק מהגשר!'};br.segs[bi].ropes++;act={k,i:bi}}
+ else if(k==='nail'){const i=br.segs.findIndex(s=>s.m==='wood'&&s.nails<2);if(i<0)return{ok:false,soft:true,msg:'כל הקרשים כבר מחוזקים!'};br.segs[i].nails++;act={k,i}}
+ return{ok:true,act}}
+function brUndo(a){const br=S.br;if(a.k==='plank'||a.k==='steel')br.segs[a.i]={m:null,nails:0,ropes:0};else if(a.k==='pole')br.slots[a.i].p=0;else if(a.k==='rope')br.segs[a.i].ropes--;else if(a.k==='nail')br.segs[a.i].nails--}
+//@@DATA_END
+
+/* =====================================================================
+   קול (Web Audio)
+   ===================================================================== */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,ty,v,sl,dl){if(save.muted)return;const c=ac();if(!c)return;const t=c.currentTime+(dl||0),o=c.createOscillator(),g=c.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+sl),t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,v,fq,dl){if(save.muted)return;const c=ac();if(!c)return;const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=fq||1500;const g=c.createGain();g.gain.value=v||.2;s.connect(f);f.connect(g);g.connect(c.destination);s.start(c.currentTime+(dl||0))}
+const SFX={click:()=>tone(700,.07,'square',.07),snap:()=>{tone(260,.08,'triangle',.22,-120);noise(.06,.18,2500)},err:()=>{tone(180,.18,'square',.1,-60);tone(130,.2,'square',.1,-40,.1)},
+ brk:()=>{noise(.7,.35,900);tone(180,.6,'sawtooth',.12,-140);noise(.3,.25,3000,.15)},win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.28,'triangle',.18,0,i*.11)),
+ fail:()=>[400,330,260,180].forEach((f,i)=>tone(f,.25,'sawtooth',.1,-20,i*.14)),whoosh:()=>noise(.5,.12,600),pop:()=>tone(900,.08,'sine',.12,300),star:()=>tone(1200,.2,'triangle',.15,400)};
+
+/* =====================================================================
+   אפקטים
+   ===================================================================== */
+let FX=[];
+function fx(o){FX.push(Object.assign({x:0,y:0,vx:0,vy:0,g:0,life:1,ch:'✨',sz:18,col:null,rot:0,vr:0},o,{max:o.life||1}))}
+function burst(x,y,chs,n,sp){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(.3,1)*sp;fx({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.4,g:600,life:rnd(.5,1),ch:pick(chs),sz:rnd(12,22)})}}
+function drawFX(c,dt){FX=FX.filter(f=>(f.life-=dt)>0);for(const f of FX){f.vy+=f.g*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.vr*dt;c.save();c.globalAlpha=Math.min(1,f.life/f.max*2);c.translate(f.x,f.y);c.rotate(f.rot);
+ if(f.txt){c.font='bold '+f.sz+'px sans-serif';c.textAlign='center';c.fillStyle=f.col||'#fff';c.strokeStyle='rgba(0,0,0,.65)';c.lineWidth=4;c.strokeText(f.txt,0,0);c.fillText(f.txt,0,0)}
+ else{c.font=f.sz+'px serif';c.textAlign='center';c.textBaseline='middle';c.fillText(f.ch,0,0)}c.restore()}}
+
+/* =====================================================================
+   ציור: רקעים
+   ===================================================================== */
+const SCN={forest:{sky:['#4fc3f7','#e1f5fe'],g:['#7cb342','#558b2f']},snow:{sky:['#b0bec5','#eceff1'],g:['#ffffff','#cfd8dc']},jungle:{sky:['#80cbc4','#e0f2f1'],g:['#2e7d32','#1b5e20']},
+ city:{sky:['#90caf9','#eceff1'],g:['#78909c','#546e7a']},desert:{sky:['#ffcc80','#fff8e1'],g:['#f4d58d','#e0b25f']},room:{sky:['#ffe0b2','#fff3e0'],g:['#b0794d','#7b4f2c'],gy:.8},
+ garden:{sky:['#4fc3f7','#e1f5fe'],g:['#8bc34a','#689f38']},sea:{sky:['#4fc3f7','#e1f5fe'],g:['#29b6f6','#0277bd'],gy:.62},space:{sky:['#0d0b3d','#3d2a8a'],g:['#9e9e9e','#616161'],gy:.86},
+ sky:{sky:['#29b6f6','#b3e5fc'],g:['#9ccc65','#7cb342']},road:{sky:['#4fc3f7','#e1f5fe'],g:['#546e7a','#37474f']}};
+function rr(c,x,y,w,h,r){r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath()}
+function sun(c,x,y,t){c.save();c.translate(x,y);c.rotate(t*.1);c.fillStyle='rgba(255,235,59,.35)';for(let i=0;i<12;i++){c.rotate(Math.PI/6);c.fillRect(-3,-46,6,22)}c.fillStyle='#ffeb3b';c.beginPath();c.arc(0,0,22,0,7);c.fill();c.restore()}
+function cloud(c,x,y,s){c.beginPath();c.arc(x,y,16*s,0,7);c.arc(x+16*s,y-8*s,20*s,0,7);c.arc(x+36*s,y,16*s,0,7);c.arc(x+16*s,y+6*s,18*s,0,7);c.fill()}
+function clouds(c,W,t,gy,n,a){c.fillStyle='rgba(255,255,255,'+a+')';for(let i=0;i<n;i++){const sp=6+HASH(i)*8,x=((t*sp+i*W/n*1.1)%(W+160))-80,y=gy*(.08+HASH(i+9)*.3);cloud(c,x,y,.8+HASH(i+3)*.7)}}
+function hills(c,W,gy,col,amp,fr,off){c.fillStyle=col;c.beginPath();c.moveTo(0,gy);for(let x=0;x<=W;x+=10)c.lineTo(x,gy-amp-Math.sin(x*fr+off)*amp*.6);c.lineTo(W,gy);c.fill()}
+function tree(c,x,gy,s,col){c.fillStyle='#6d4c41';c.fillRect(x-3*s,gy-24*s,6*s,24*s);c.fillStyle=col;c.beginPath();c.arc(x,gy-34*s,16*s,0,7);c.arc(x-10*s,gy-26*s,12*s,0,7);c.arc(x+10*s,gy-26*s,12*s,0,7);c.fill()}
+function pine(c,x,gy,s){c.fillStyle='#5d4037';c.fillRect(x-2*s,gy-8*s,4*s,8*s);for(let i=0;i<3;i++){c.fillStyle=i%2?'#2e7d32':'#388e3c';c.beginPath();c.moveTo(x-(16-i*3)*s,gy-(6+i*12)*s);c.lineTo(x+(16-i*3)*s,gy-(6+i*12)*s);c.lineTo(x,gy-(28+i*12)*s);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(x-(7-i)*s,gy-(20+i*12)*s);c.lineTo(x+(7-i)*s,gy-(20+i*12)*s);c.lineTo(x,gy-(28+i*12)*s);c.fill()}}
+function palm(c,x,gy,s,t){c.strokeStyle='#6d4c41';c.lineWidth=6*s;c.lineCap='round';c.beginPath();c.moveTo(x,gy);c.quadraticCurveTo(x+10*s,gy-30*s,x+4*s,gy-55*s);c.stroke();c.fillStyle='#2e7d32';for(let i=0;i<6;i++){const a=-Math.PI/2+(i-2.5)*.55+Math.sin(t*1.5+i)*.05;c.save();c.translate(x+4*s,gy-55*s);c.rotate(a);c.beginPath();c.ellipse(16*s,0,18*s,5*s,0,0,7);c.fill();c.restore()}}
+function cactus(c,x,gy,s){c.fillStyle='#2e7d32';c.fillRect(x-4*s,gy-34*s,8*s,34*s);c.fillRect(x-14*s,gy-24*s,10*s,5*s);c.fillRect(x-14*s,gy-36*s,5*s,17*s);c.fillRect(x+4*s,gy-18*s,10*s,5*s);c.fillRect(x+9*s,gy-30*s,5*s,17*s)}
+function lampPost(c,x,gy,s){c.fillStyle='#37474f';c.fillRect(x-2*s,gy-40*s,4*s,40*s);c.fillRect(x-2*s,gy-40*s,14*s,4*s);c.fillStyle='#fff59d';c.beginPath();c.arc(x+10*s,gy-34*s,5*s,0,7);c.fill()}
+function drawBack(c,W,H,sc,t,gy,ng){const o=SCN[sc]||SCN.forest;
+ let g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,o.sky[0]);g.addColorStop(1,o.sky[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+ const tx=[.05,.17,.3,.46,.62,.77,.9];
+ if(sc==='space'){for(let i=0;i<70;i++){c.fillStyle='rgba(255,255,255,'+(.4+.6*Math.abs(Math.sin(t*2+i)))+')';const s=1+HASH(i+9)*1.8;c.fillRect(HASH(i)*W,HASH(i+50)*gy,s,s)}
+  c.fillStyle='#ef5350';c.beginPath();c.arc(W*.82,gy*.32,42,0,7);c.fill();c.strokeStyle='#ffcc80';c.lineWidth=5;c.beginPath();c.ellipse(W*.82,gy*.32,70,14,-.4,0,7);c.stroke();c.fillStyle='#e0e0e0';c.beginPath();c.arc(W*.12,gy*.2,16,0,7);c.fill()}
+ else if(sc==='room'){c.fillStyle='rgba(255,255,255,.18)';for(let x=0;x<W;x+=46)c.fillRect(x,0,22,gy);
+  const wx=W*.16,wy=gy*.12,ww=Math.min(120,W*.25),wh=gy*.5;c.fillStyle='#fff';c.fillRect(wx-6,wy-6,ww+12,wh+12);const wg=c.createLinearGradient(0,wy,0,wy+wh);wg.addColorStop(0,'#4fc3f7');wg.addColorStop(1,'#e1f5fe');c.fillStyle=wg;c.fillRect(wx,wy,ww,wh);c.fillStyle='#fff';c.fillRect(wx+ww/2-2,wy,4,wh);c.fillRect(wx,wy+wh/2-2,ww,4);c.fillStyle='#ef5350';c.fillRect(wx-12,wy-8,12,wh+16);c.fillRect(wx+ww,wy-8,12,wh+16);
+  c.fillStyle='#8d6e63';c.fillRect(W*.72,gy*.15,80,58);c.fillStyle='#c5e1a5';c.fillRect(W*.72+5,gy*.15+5,70,48);c.font='34px serif';c.textAlign='center';c.fillStyle='#000';c.fillText('🌄',W*.72+40,gy*.15+40)}
+ else if(sc==='city'){clouds(c,W,t,gy,3,.7);for(let i=0;i<14;i++){const bw=36+HASH(i)*40,bh=50+HASH(i+3)*130,x=i*W/13-10;c.fillStyle=i%2?'#90a4ae':'#78909c';c.fillRect(x,gy-bh,bw,bh);c.fillStyle='rgba(255,245,157,.8)';for(let yy=gy-bh+8;yy<gy-12;yy+=16)for(let xx=x+6;xx<x+bw-8;xx+=12)if(HASH(xx+yy)>.4)c.fillRect(xx,yy,6,8)}}
+ else if(sc==='desert'){sun(c,W*.2,gy*.28,t);hills(c,W,gy,'#f4c26b',gy*.14,.01,2);hills(c,W,gy,'#e8b25a',gy*.08,.02,5);cactus(c,W*.3,gy,1.2);cactus(c,W*.72,gy,1.6);cactus(c,W*.9,gy,1)}
+ else if(sc==='snow'){hills(c,W,gy,'#e3f2fd',gy*.2,.012,1);hills(c,W,gy,'#fff',gy*.1,.02,3);tx.forEach((x,i)=>pine(c,x*W,gy,.9+HASH(i)*.7));c.fillStyle='#fff';for(let i=0;i<45;i++){const x=(HASH(i)*W+Math.sin(t+i)*20+W)%W,y=(t*45+HASH(i+7)*H*3)%H;c.beginPath();c.arc(x,y,1.5+HASH(i+2)*2,0,7);c.fill()}}
+ else if(sc==='jungle'){hills(c,W,gy,'#388e3c',gy*.2,.012,1);hills(c,W,gy,'#2e7d32',gy*.1,.02,3);tx.forEach((x,i)=>palm(c,x*W,gy,.8+HASH(i)*.6,t));c.strokeStyle='#1b5e20';c.lineWidth=3;for(let i=0;i<9;i++){const x=i*W/8;c.beginPath();c.moveTo(x,0);c.lineTo(x+Math.sin(t+i)*5,40+HASH(i)*60);c.stroke()}}
+ else if(sc==='space'){}
+ else{ // forest, garden, sky, road, sea
+  sun(c,W*.85,gy*.2,t);clouds(c,W,t,gy,sc==='sky'?6:4,.9);hills(c,W,gy,'#9ccc65',gy*.18,.012,1);hills(c,W,gy,'#7cb342',gy*.1,.02,3);
+  if(sc==='forest')tx.forEach((x,i)=>tree(c,x*W,gy,.8+HASH(i)*.7,i%2?'#2e7d32':'#388e3c'));
+  if(sc==='garden'){c.fillStyle='#fff';for(let x=0;x<W;x+=14){c.fillRect(x,gy-16,8,16)}c.fillRect(0,gy-11,W,3)}}
+ if(ng)return;
+ if(sc==='sea'){const wg=c.createLinearGradient(0,gy,0,H);wg.addColorStop(0,'#4fc3f7');wg.addColorStop(1,'#01579b');c.fillStyle=wg;c.fillRect(0,gy,W,H-gy);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;for(let r=0;r<4;r++){c.beginPath();for(let x=0;x<=W;x+=8){const y=gy+8+r*((H-gy)/4)+Math.sin(x*.04+t*2+r)*3;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}return}
+ const gg=c.createLinearGradient(0,gy,0,H);gg.addColorStop(0,o.g[0]);gg.addColorStop(1,o.g[1]);c.fillStyle=gg;c.fillRect(0,gy,W,H-gy);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,gy,W,3);
+ if(sc==='road'){c.fillStyle='#fff';const off=(t*60)%80;for(let x=-80+off;x<W;x+=80)c.fillRect(x,gy+(H-gy)*.5,40,5)}
+ if(sc==='room'){c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=2;for(let x=0;x<W;x+=60){c.beginPath();c.moveTo(x,gy);c.lineTo(x-30,H);c.stroke()}c.fillStyle='#fff';c.fillRect(0,gy-6,W,8);c.fillStyle='rgba(0,0,0,.1)';c.fillRect(0,gy+2,W,4)}
+ if(sc==='garden'){for(let i=0;i<30;i++){c.fillStyle=['#e91e63','#ffeb3b','#fff','#ff9800'][i%4];c.beginPath();c.arc(HASH(i)*W,gy+8+HASH(i+4)*(H-gy-14),3,0,7);c.fill()}}
+ if(sc==='space'){c.fillStyle='rgba(0,0,0,.2)';for(let i=0;i<6;i++){c.beginPath();c.ellipse(HASH(i)*W,gy+10+HASH(i+3)*(H-gy-14),22,5,0,0,7);c.fill()}}}
+
+/* =====================================================================
+   ציור: חלקים
+   ===================================================================== */
+const EM=(c,ch,x,y,s)=>{c.save();c.translate(x,y);c.scale(1,-1);c.font=s+'px serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(ch,0,0);c.restore()};
+function gloss(c,x,y,w,h){c.fillStyle='rgba(255,255,255,.22)';c.fillRect(x+.4,y+h-Math.min(h*.3,2),Math.max(0,w-.8),Math.min(h*.2,1.4))}
+function drawPart(c,p){const x=p.x,y=p.y,w=p.w,h=p.h;c.save();c.lineJoin='round';c.lineCap='round';c.lineWidth=.7;c.strokeStyle='rgba(40,25,10,.75)';c.fillStyle=p.c;
+ switch(p.s){
+ case'e':EM(c,p.e,x,y+h/2,Math.max(w,h)*1.05);break;
+ case'R':rr(c,x-w/2,y,w,h,Math.min(w,h)*.3);c.fill();c.stroke();gloss(c,x-w/2+1,y,w-2,h);break;
+ case'b':{rr(c,x-w/2,y,w,h,.5);c.fill();c.stroke();c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=.4;let row=0;for(let yy=y+4;yy<y+h;yy+=4,row++){c.beginPath();c.moveTo(x-w/2,yy);c.lineTo(x+w/2,yy);for(let xx=x-w/2+(row%2?3:0);xx<x+w/2;xx+=6){c.moveTo(xx,yy);c.lineTo(xx,Math.max(y,yy-4))}c.stroke()}break}
+ case'D':{rr(c,x-w/2,y,w,h,.8);c.fill();c.stroke();c.fillStyle='rgba(0,0,0,.14)';rr(c,x-w/2+w*.14,y+h*.08,w*.72,h*.84,.6);c.fill();if(!p.nk){c.fillStyle='#ffd54f';c.beginPath();c.arc(x<=0?x+w/2-Math.max(1.4,w*.12):x-w/2+Math.max(1.4,w*.12),y+h*.45,.9,0,7);c.fill()}break}
+ case'g':rr(c,x-w/2,y,w,h,.6);c.fill();c.stroke();c.fillStyle='#4e342e';c.fillRect(x-w*.1,y+h*.4,w*.2,h*.22);break;
+ case'W':rr(c,x-w/2,y,w,h,.6);c.fill();c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=.6;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+h);c.moveTo(x-w/2,y+h/2);c.lineTo(x+w/2,y+h/2);c.stroke();break;
+ case't':c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x+w/2,y);c.lineTo(x,y+h);c.closePath();c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.14)';c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x,y);c.lineTo(x,y+h);c.closePath();c.fill();break;
+ case'd':c.beginPath();c.ellipse(x,y,w/2,h,0,0,Math.PI);c.closePath();c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.ellipse(x-w*.14,y+h*.5,w*.08,h*.22,.5,0,7);c.fill();break;
+ case'o':c.beginPath();c.ellipse(x,y+h/2,w/2,h/2,0,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(x-w*.15,y+h*.68,w*.14,h*.1,0,0,7);c.fill();break;
+ case'w':{const r=w/2,cxp=x,cyp=y+h/2;c.beginPath();c.arc(cxp,cyp,r,0,7);c.fill();c.stroke();c.fillStyle='#b0bec5';c.beginPath();c.arc(cxp,cyp,r*.5,0,7);c.fill();c.strokeStyle='#546e7a';c.lineWidth=.5;c.save();c.translate(cxp,cyp);c.rotate(-(S.wrot||0));for(let i=0;i<4;i++){c.rotate(Math.PI/4);c.beginPath();c.moveTo(-r*.5,0);c.lineTo(r*.5,0);c.stroke()}c.restore();break}
+ case'l':c.strokeStyle='rgba(40,25,10,.8)';c.lineWidth=(p.t||2.5)+1;c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y+h);c.stroke();c.strokeStyle=p.c;c.lineWidth=p.t||2.5;c.stroke();break;
+ case's':c.beginPath();if(p.fl){c.moveTo(x+w,y);c.lineTo(x+w,y+h);c.lineTo(x,y)}else{c.moveTo(x,y);c.lineTo(x,y+h);c.lineTo(x+w,y)}c.closePath();c.fill();c.stroke();break;
+ case'H':c.beginPath();c.moveTo(x-w/2,y+h);c.lineTo(x+w/2,y+h);c.quadraticCurveTo(x+w*.42,y+h*.1,x+w*.28,y);c.lineTo(x-w*.28,y);c.quadraticCurveTo(x-w*.42,y+h*.1,x-w/2,y+h);c.closePath();c.fill();c.stroke();c.fillStyle='#e53935';c.fillRect(x-w/2+.4,y+h-2.6,w-.8,2.2);break;
+ case'T':{rr(c,x-w/2,y,w,h,1);c.fillStyle='#263238';c.fill();c.stroke();const gl=S.glow||0,gr=c.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,gl?'#b3e5fc':'#546e7a');gr.addColorStop(1,gl?'#4fc3f7':'#37474f');c.fillStyle=gr;rr(c,x-w/2+1,y+1,w-2,h-2,.6);c.fill();break}
+ case'L':c.strokeStyle='#5d4037';c.lineWidth=1.2;c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x-w/2,y+h);c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h);c.stroke();c.strokeStyle=p.c;c.lineWidth=1.1;c.beginPath();for(let yy=y+4;yy<y+h;yy+=5){c.moveTo(x-w/2,yy);c.lineTo(x+w/2,yy)}c.stroke();break;
+ case'B':c.translate(x,y);c.rotate((p.a||0)*Math.PI/180+(p.sp?S.spin||0:0));rr(c,0,-h/2,w,h,h/2);c.fill();c.stroke();break;
+ case'G':rr(c,x-w/2,y,w,h,.8);c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=.8;c.stroke();c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(x-w/2+2,y+h-3);c.lineTo(x-w/2+8,y+h-9);c.stroke();break;
+ case'K':{rr(c,x-w/2,y,w,h,.5);c.fill();c.stroke();c.fillStyle='rgba(255,245,157,.9)';const cols=Math.max(2,Math.floor(w/6)),sw=w/(cols*2+1);for(let i=0;i<cols;i++)c.fillRect(x-w/2+sw*(1+i*2),y+h*.28,sw,h*.44);break}
+ case'C':rr(c,x-w/2,y,w,h,.4);c.fill();c.stroke();for(let xx=x-w/2;xx<x+w/2-2;xx+=6){c.fillRect(xx+.5,y+h,3.2,2.4);c.strokeRect(xx+.5,y+h,3.2,2.4)}break;
+ default:rr(c,x-w/2,y,w,h,.6);c.fill();c.stroke();gloss(c,x-w/2,y,w,h)}
+ c.restore()}
+function drawOne(c,p,age){c.save();let dy=0;if(age<.5)dy=(1-bounce(age/.5))*26;
+ if(p.dx||p.dy||p.rot){const cxp=p.x+(p.s==='l'?p.w/2:0),cyp=p.y+p.h/2;c.translate(p.dx||0,p.dy||0);c.translate(cxp,cyp);c.rotate(p.rot||0);c.translate(-cxp,-cyp)}
+ c.translate(0,dy);
+ if(p.pv&&S.swa){c.translate(p.pv[0],p.pv[1]);c.rotate(S.swa);c.translate(-p.pv[0],-p.pv[1])}
+ if(p.sw&&S.swf!==1){const ax=p.x+(p.x<=0?-1:1)*p.w/2;c.translate(ax,0);c.scale(S.swf,1);c.translate(-ax,0)}
+ if(p.k==='water'&&S.fillk<1){c.translate(0,p.y);c.scale(1,Math.max(.05,S.fillk));c.translate(0,-p.y)}
+ drawPart(c,p);c.restore()}
+
+/* =====================================================================
+   מבחנים (Test engine)
+   ===================================================================== */
+function kindFx(K,t,T,bb){const o={dx:0,dy:0,sh:0,sy:1,rot:0},rp=Math.min(1,t/1.2),pass=T.pass,Z=S.cam.Z;
+ switch(K){
+ case'weight':case'sit':{const h=t>1?Math.exp(-(t-1)*4)*Math.sin((t-1)*20):0;o.sy=1-Math.abs(h)*.05*(pass?1:3);break}
+ case'load':o.sy=1-Math.min(.03,t*.01);break;
+ case'closet':o.dx=(t>.6&&t<2.2)?Math.sin(t*35)*.25:0;break;
+ case'wind':o.sh=Math.sin(t*4.5)*.05*rp*(pass?1-clamp(T.margin,0,.9)*.5:1.8);break;
+ case'shake':o.dx=Math.sin(t*28)*1.6*rp;break;
+ case'float':o.dy=-3+Math.sin(t*3)*1.4;o.rot=Math.sin(t*2.2)*.03;break;
+ case'dive':o.dy=-bb.h*.95+Math.sin(t*2.5)*1.2;break;
+ case'drive':{const v=Math.max(0,CW/Z/2-bb.w/2-4);o.dx=-v+2*v*clamp(t/4.2,0,1);o.dy=Math.abs(Math.sin(t*10))*.7;break}
+ case'fly':{const q=Math.max(0,t-.8),cap=Math.max(10,(S.cam.gy-50)/Z-bb.h);o.dy=Math.min(q*q*9,cap)+(q>0?Math.sin(t*3)*.6:0);o.dx=Math.sin(t*45)*.35;break}
+ }
+ if(T.fail&&T.sink&&t>T.failAt){const q=t-T.failAt;o.dy-=q*q*6+q*3;o.rot+=q*.25}
+ return o}
+function runTest(){if(S.testing||S.over||!S.b)return;ac();
+ if(S.mode==='bridge')return brTest();
+ const miss=S.parts.filter((p,i)=>p.req&&!S.placed[i]).length,opt=S.parts.filter((p,i)=>!p.req&&S.placed[i]).length,tr=S.traps.length;
+ const load=DIFF[S.diff].load+.15*tr,cap=1+.25*opt,margin=cap-load,pass=miss===0&&margin>=0,stars=!pass?0:margin>=.35?3:margin>=.1?2:1,K=S.b.test,fa=TESTS[K].fa;
+ const sf=surfY(S.bb.cx)||S.bb.h*.6;
+ S.test={kind:K,t:0,pass,fail:!pass,stars,miss,margin,failAt:fa,dur:pass?4.4:fa+2,col:false,sink:K==='float'||K==='dive',surf:sf,pdy:0,pvy:0,done:false};
+ S.testing=true;setCtrl();SFX.whoosh();toast('🧪 '+TESTS[K].t,2600)}
+function startCollapse(){const T=S.test;T.col=true;SFX.brk();const all=S.parts.filter((p,i)=>S.placed[i]).concat(S.traps);all.forEach(p=>{p.dx=0;p.dy=0;p.rot=0;p.vx=rnd(-16,16);p.vy=rnd(8,36);p.vr=rnd(-3,3)});T.pvy=rnd(5,15);
+ const cm=S.cam;if(cm){burst(cm.ox+S.bb.cx*cm.Z,cm.gy-S.bb.h*cm.Z*.5,['💥','🪵','💨','⭐'],14,260);fx({x:cm.ox+S.bb.cx*cm.Z,y:cm.gy-S.bb.h*cm.Z-20,vy:-30,life:1.8,txt:pick(['קראאאש!','אוי ואבוי!','התפרק!','בום!']),sz:30,col:'#ff8a65'})}}
+function stepCollapse(dt,kdy){const all=S.parts.filter((p,i)=>S.placed[i]).concat(S.traps);for(const p of all){p.vy-=110*dt;p.dx+=p.vx*dt;p.dy+=p.vy*dt;p.rot+=p.vr*dt;
+ const bot=p.s==='l'?Math.min(p.y,p.y+p.h):p.s==='B'?p.y-p.w:p.y;if(bot+p.dy+kdy<0){p.dy=-bot-kdy;p.vy*=-.3;p.vx*=.7;p.vr*=.7;if(Math.abs(p.vy)<3)p.vy=0}}
+ const T=S.test;T.pvy-=110*dt;T.pdy+=T.pvy*dt;if(T.pdy<-T.surf){T.pdy=-T.surf;T.pvy=0}}
+function updateTest(dt){const T=S.test,K=T.kind,t=T.t+dt;T.t=t;S.swf=1;S.swa=0;S.fillk=1;S.glow=0;
+ if(K==='closet'){S.swf=t<.5?1-.88*t/.5:t<1.9?.12:t<2.4?.12+.88*(t-1.9)/.5:1}
+ if(K==='open')S.swf=t>3.5?1:.12+.88*Math.abs(Math.cos(t*2.4));
+ if(K==='sway')S.swa=.6*Math.sin(t*3.3)*Math.min(1,t/.8);
+ if(K==='fill')S.fillk=clamp(t/2.2,.06,1);
+ if(K==='power')S.glow=Math.floor(t*10)%7===0&&t>.5?.4:t>.5?1:0;
+ if(K==='drive'||K==='fly'){S.wrot+=dt*8;S.spin+=dt*14}else if(K==='wind')S.spin+=dt*(3+Math.sin(t*2)*2);
+ if(T.fail&&!T.col&&t>=T.failAt){if(T.sink){T.col=true;SFX.fail();const cm=S.cam;burst(cm.ox,cm.gy,['🫧','💦'],12,200)}else startCollapse()}
+ if(T.col&&!T.sink){const Tk=Math.min(t,T.failAt);const kf=kindFx(K,Tk,T,S.bb);stepCollapse(dt,kf.dy)}
+ if(t>=T.dur&&!T.done){T.done=true;endTest()}}
+function endTest(){const T=S.test;S.testing=false;S.over=true;setCtrl();if(T.pass)winGame(T.stars);else showFail(T)}
+function resetTest(){S.parts.forEach(p=>{delete p.dx;delete p.dy;delete p.rot});S.traps.forEach(p=>{delete p.dx;delete p.dy;delete p.rot});S.test=null;S.swa=0;S.swf=1;S.fillk=1;S.glow=0;S.over=false;S.testing=false;setCtrl()}
+function testWorld(c,T,K,bb){const t=T.t,x0=bb.cx;
+ switch(K){
+ case'weight':case'sit':{const sf=T.surf,w=K==='weight'?Math.min(24,Math.max(10,bb.w*.5)):10,y=sf+(t<1?Math.pow(1-t,2)*70:0)+T.pdy;
+  if(K==='weight'){c.save();c.fillStyle='#455a64';rr(c,x0-w/2,y,w,w*.7,1);c.fill();c.strokeStyle='#263238';c.lineWidth=.7;c.stroke();c.save();c.translate(x0,y+w*.35);c.scale(1,-1);c.font='bold '+w*.28+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText('100KG',0,0);c.restore();c.restore()}
+  else EM(c,'🧑',x0,y+6,14);break}
+ case'load':{const items=S.b.o.ld||['📦','🧳','📚','🪨'],n=S.diff==='easy'?4:S.diff==='medium'?6:8;for(let i=0;i<n;i++){const t0=.3+i*.3;if(t<t0-.35)continue;const x=x0+((i*37)%7-3)*bb.w*.07,land=surfY(x)+(i>>1)*5+3,u=clamp((t-t0)/.35+1,0,1);EM(c,items[i%items.length],x,land+(1-u)*(1-u)*50+(T.pdy||0)*(T.col?1:0),9)}break}
+ case'closet':{if(t<2.1&&t>.5){const cl=['👕','👖','👗','🧥','🧦','👔'];for(let i=0;i<6;i++){const t0=.7+i*.22;if(t<t0)continue;const u=clamp((t-t0)/.3,0,1);EM(c,cl[i],x0+(i%3-1)*bb.w*.12,bb.h*.5-(u*(bb.h*.3+(i%3)*0))+(1-u)*10-(i>>1)*2+8,9)}}break}
+ case'sway':{const sp=S.parts.find(p=>p.k==='seat');if(sp&&!T.col){const px=sp.pv[0],py=sp.pv[1],vx=sp.x-px,vy=sp.y+sp.h-py,a=S.swa;EM(c,'🧒',px+vx*Math.cos(a)-vy*Math.sin(a),py+vx*Math.sin(a)+vy*Math.cos(a)+5,11)}break}
+ case'walk':{if(!T.col){const u=clamp((t-.3)/3.2,0,1),x=bb.minX-8+(bb.w+16)*u;EM(c,'🚶',x,surfY(x)+5,12)}break}
+ case'slide':{const sp=S.parts.find(p=>p.k==='slide');if(sp&&!T.col){const u=clamp((t-.5)/1.7,0,1);EM(c,'🧒',sp.x+sp.w*u,sp.y+sp.h*u+6,10)}break}
+ case'fill':{if(!S.parts.some(p=>p.k==='water')){c.fillStyle='rgba(41,182,246,.55)';c.fillRect(x0-bb.w*.32,3,bb.w*.64,12*S.fillk);for(let i=0;i<5;i++)EM(c,'💧',x0-bb.w*.28+i*bb.w*.14,3+12*S.fillk,5)}break}
+ case'heat':{const op=S.parts.find(p=>p.k==='opening');if(!T.col)for(let i=0;i<4;i++){const fl=6+Math.sin(t*14+i)*2;if(op)EM(c,'🔥',op.x-5+i*3.5,op.y+4,fl);else EM(c,'🔥',x0-bb.w*.4+i*bb.w*.27,3,fl+4)}break}
+ case'power':{const b=S.parts.find(p=>p.k==='bulb'||p.k==='monitor'||p.k==='tv');if(b&&S.glow){const gx=b.x,gy2=b.y+b.h/2,gr=c.createRadialGradient(gx,gy2,0,gx,gy2,34);gr.addColorStop(0,'rgba(255,235,59,.7)');gr.addColorStop(1,'rgba(255,235,59,0)');c.fillStyle=gr;c.fillRect(gx-36,gy2-36,72,72);EM(c,'⚡',gx+16,gy2+10,8)}break}
+ case'fly':{if(!T.col){for(let i=0;i<3;i++)EM(c,'🔥',x0+(i-1)*bb.w*.14,-3-Math.sin(t*20+i)*2,12+Math.sin(t*25+i)*3);EM(c,'💨',x0,-12,10)}break}
+ case'drive':{if(!T.col)for(let i=0;i<3;i++)EM(c,'💨',bb.minX-4-i*6,2+i,7);break}
+ }}
+function testScreen(c,W,H,T,K,gy){const t=T.t,Z=S.cam.Z;
+ if(K==='wind'){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2;for(let i=0;i<16;i++){const y=gy*(.1+HASH(i)*.85),sp=500+HASH(i+5)*400,x=((t*sp+HASH(i+9)*W*2)%(W+200))-100;c.beginPath();c.moveTo(x,y);c.lineTo(x+60+HASH(i+2)*50,y+Math.sin(t*6+i)*4);c.stroke()}c.font='22px serif';for(let i=0;i<5;i++)c.fillText('🍃',((t*420+i*W/4)%(W+60))-30,gy*(.3+HASH(i)*.5)+Math.sin(t*5+i)*12)}
+ if(K==='rain'){c.fillStyle='rgba(30,40,80,.18)';c.fillRect(0,0,W,H);c.strokeStyle='rgba(120,170,255,.85)';c.lineWidth=2;for(let i=0;i<90;i++){const x=HASH(i)*W,y=((t*600+HASH(i+7)*H*2)%(H+40))-20;c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+14);c.stroke()}}
+ if(K==='shake'){c.strokeStyle='#3e2723';c.lineWidth=3;c.beginPath();let x=W*.1,y=gy+4;c.moveTo(x,y);for(let i=0;i<10;i++){x+=W*.08;y=gy+4+((i%2)?8:2)*Math.min(1,t);c.lineTo(x,y)}c.stroke();c.font='20px serif';c.fillText('🪨',W*.2+Math.sin(t*30)*3,gy-8)}
+ if(K==='float'){c.fillStyle='rgba(41,182,246,.5)';c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=8)c.lineTo(x,gy-3+Math.sin(x*.05+t*3)*3);c.lineTo(W,H);c.fill()}
+ if(K==='dive'){c.fillStyle='rgba(1,87,155,.35)';c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=8)c.lineTo(x,gy-3+Math.sin(x*.05+t*3)*3);c.lineTo(W,H);c.fill();c.font='16px serif';for(let i=0;i<8;i++)c.fillText('🫧',W*(.3+HASH(i)*.4),gy+(H-gy)*(1-((t*.4+HASH(i+3))%1)))}
+ if(K==='heat'){c.fillStyle='rgba(255,87,34,'+(.1+.06*Math.sin(t*14))+')';c.fillRect(0,0,W,H)}
+ if(K==='power'&&S.glow){c.fillStyle='rgba(255,255,200,.08)';c.fillRect(0,0,W,H)}
+ if(K==='fill'&&T.fail&&T.col){c.font='20px serif';for(let i=0;i<8;i++)c.fillText('💦',W*(.3+HASH(i)*.4),gy-8+(t*80+i*20)%30)}
+ c.save();c.textAlign='center';c.font='bold 26px sans-serif';c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.6)';
+ if(T.fail&&t>T.failAt+.2){c.fillStyle='#ff8a80';c.strokeText('💥 קרס!',W/2,70);c.fillText('💥 קרס!',W/2,70)}
+ else if(T.pass&&t>3.2){c.fillStyle='#b9f6ca';c.strokeText('✅ המבנה עמד במבחן!',W/2,70);c.fillText('✅ המבנה עמד במבחן!',W/2,70)}
+ c.restore()}
+
+/* =====================================================================
+   ציור: מצב בנייה
+   ===================================================================== */
+function drawBuild(c,dt,now){const W=CW,H=CH,sc=S.b.scene,o=SCN[sc]||SCN.forest,gy=H*(o.gy||.8),T=S.test,K=S.b.test;
+ drawBack(c,W,H,sc,now/1000,gy);
+ let zk=1;if(T&&K==='drive')zk=.62;if(T&&K==='fly')zk=.72;
+ const bb=S.bb,Z=Math.min(W*.8/(bb.w+16),(gy-30)/(bb.h+16),7)*zk,ox=W/2-bb.cx*Z;S.cam={Z,ox,gy};
+ let kf={dx:0,dy:0,sh:0,sy:1,rot:0};if(T){const Tk=(T.fail&&!T.sink)?Math.min(T.t,T.failAt):T.t;kf=kindFx(K,Tk,T,bb)}
+ c.save();c.translate(ox,gy);c.scale(Z,-Z);c.translate(kf.dx,kf.dy);if(kf.rot)c.rotate(kf.rot);c.transform(1,0,kf.sh,kf.sy,0,0);
+ if(!S.testing){c.save();c.globalAlpha=.14;S.parts.forEach((p,i)=>{if(!S.placed[i]&&p.req)drawPart(c,p)});c.restore()}
+ S.parts.forEach((p,i)=>{if(S.placed[i])drawOne(c,p,(now-S.placed[i])/1000)});
+ S.traps.forEach(p=>drawOne(c,p,(now-p.t0)/1000));
+ if(T)testWorld(c,T,K,bb);
+ c.restore();
+ if(T)testScreen(c,W,H,T,K,gy)}
+
+/* =====================================================================
+   גשר: ציור וסימולציה
+   ===================================================================== */
+function hazard(c,id,x0,x1,y,H,t){const col={forest:['#4fc3f7','#01579b'],snow:['#b3e5fc','#0288d1'],jungle:['#9ccc65','#33691e'],city:['#546e7a','#102027'],desert:['#ffb74d','#bf360c']}[id];
+ const g=c.createLinearGradient(0,y,0,H);g.addColorStop(0,col[0]);g.addColorStop(1,col[1]);c.fillStyle=g;c.beginPath();c.moveTo(x0,H);c.lineTo(x0,y);for(let x=x0;x<=x1;x+=8)c.lineTo(x,y+Math.sin(x*.05+t*2.5)*3);c.lineTo(x1,y);c.lineTo(x1,H);c.fill();
+ if(id==='snow'){c.fillStyle='#fff';for(let i=0;i<5;i++){const w=x1-x0,x=x0+((t*10+i*w/5)%w);c.fillRect(x,y-2,26,6)}}
+ if(id==='desert'||id==='jungle'){c.fillStyle=id==='desert'?'rgba(255,235,59,.7)':'rgba(205,220,57,.7)';for(let i=0;i<6;i++){const w=x1-x0;c.beginPath();c.arc(x0+HASH(i)*w,y+8+((t*14+i*9)%24),2+HASH(i+2)*2,0,7);c.fill()}}}
+function drawCar(c,k){c.save();const by=36+k.y+(k.st==='drive'?Math.abs(Math.sin(k.x*1.3))*.25:0);c.translate(k.x,by+2.4);c.rotate(k.rot);c.translate(0,-2.4);
+ c.lineJoin='round';c.strokeStyle='#4e0b0b';c.lineWidth=.45;
+ c.fillStyle='#e53935';rr(c,-5.2,1.6,10.4,3.2,1);c.fill();c.stroke();c.fillStyle='#ef9a9a';rr(c,-2.6,4.6,5,2.6,1);c.fill();c.stroke();c.fillStyle='#81d4fa';rr(c,-2,4.9,4,2,.5);c.fill();
+ c.fillStyle='#fff59d';c.beginPath();c.arc(5,3.3,.6,0,7);c.fill();
+ [-3.2,3.2].forEach(wx=>{c.save();c.translate(wx,1.5);c.fillStyle='#263238';c.beginPath();c.arc(0,0,1.5,0,7);c.fill();c.fillStyle='#b0bec5';c.beginPath();c.arc(0,0,.7,0,7);c.fill();c.rotate(-k.wr);c.strokeStyle='#546e7a';c.lineWidth=.2;c.beginPath();c.moveTo(-.7,0);c.lineTo(.7,0);c.stroke();c.restore()});
+ EM(c,k.face,0,6,3);c.restore()}
+function drawBridge(c,dt,now){const br=S.br,W=CW,H=CH,bi=br.bi,t=now/1000,G=br.G,sw=br.segW;
+ const Z=Math.min(W/(G+46),H/86),ox=W/2,oy=H-4,X=x=>ox+x*Z,Y=y=>oy-y*Z;S.cam={Z,ox,gy:oy};
+ drawBack(c,W,H,bi.id,t,Y(36),true);
+ const lx=X(-G/2),rx=X(G/2);let g=c.createLinearGradient(0,Y(36),0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,30,40,.55)');c.fillStyle=g;c.fillRect(lx,Y(36),rx-lx,H-Y(36));
+ hazard(c,bi.id,lx,rx,Y(7),H,t);
+ [[-20,lx],[rx,W+20]].forEach(([a,b])=>{c.fillStyle=bi.cliff;c.fillRect(a,Y(36),b-a,H-Y(36));c.fillStyle='rgba(0,0,0,.12)';for(let y=30;y>0;y-=7)c.fillRect(a,Y(y),b-a,2);c.fillStyle=bi.top;c.fillRect(a,Y(36),b-a,4*Z);c.fillStyle=bi.topd;c.fillRect(a,Y(36)+4*Z,b-a,1.5*Z)});
+ const dec=x=>{const s=Z*.3,gy2=Y(36);switch(bi.id){case'forest':tree(c,x,gy2,s,'#2e7d32');break;case'snow':pine(c,x,gy2,s);break;case'jungle':palm(c,x,gy2,s,t);break;case'city':lampPost(c,x,gy2,s);break;default:cactus(c,x,gy2,s)}};
+ for(let i=0;i<2;i++){dec(lx-(6+i*9)*Z);dec(rx+(6+i*9)*Z)}
+ c.save();c.translate(ox,oy);c.scale(Z,-Z);
+ br.slots.forEach(s=>{if(!s.p)return;const age=(now-s.p)/1000,dy=age<.4?(1-bounce(age/.4))*18:0;c.save();c.translate(0,dy);c.strokeStyle='#3e2723';c.lineWidth=.7;
+  if(br.susp){c.fillStyle='#6d4c41';c.fillRect(s.x-2.5,36,5,30);c.strokeRect(s.x-2.5,36,5,30);c.fillStyle='#8d6e63';c.fillRect(s.x-4.5,66,9,3);c.fillStyle='#e53935';c.beginPath();c.arc(s.x,71,2,0,7);c.fill()}
+  else{c.fillStyle='#8d6e63';c.fillRect(s.x-1.7,4,3.4,29);c.strokeRect(s.x-1.7,4,3.4,29);c.fillStyle='#5d4037';c.fillRect(s.x-3.4,4,6.8,2.4);for(let y=9;y<32;y+=7)c.fillRect(s.x-1.7,y,3.4,.8)}
+  c.restore()});
+ const st=br.car?br.stat:brStatus();
+ br.segs.forEach((sg,i)=>{const x0=-G/2+i*sw;
+  if(!sg.m){c.save();c.strokeStyle='rgba(255,255,255,.75)';c.setLineDash([1.5,1.5]);c.lineWidth=.5;c.strokeRect(x0+.3,33,sw-.6,3);c.restore();return}
+  c.save();const age=(now-sg.t)/1000;
+  if(sg.broken){c.translate(x0+sw/2,34.5+sg.by);c.rotate(sg.br);c.translate(-(x0+sw/2),-34.5)}
+  else{if(age<.4)c.translate(0,(1-bounce(age/.4))*16);if(S.testing&&br.car&&br.car.st==='drive'&&st[i]>=.7&&Math.abs(br.car.x-(x0+sw/2))<sw)c.translate(0,Math.sin(now*.04)*.35)}
+  const steel=sg.m==='steel';c.fillStyle=steel?'#78909c':'#c68642';c.strokeStyle='#3e2723';c.lineWidth=.6;c.fillRect(x0+.15,33,sw-.3,3);c.strokeRect(x0+.15,33,sw-.3,3);
+  if(steel){c.strokeStyle='#455a64';c.lineWidth=.5;c.beginPath();c.moveTo(x0,33);c.lineTo(x0+sw/2,29);c.lineTo(x0+sw,33);c.stroke();c.fillStyle='#cfd8dc';for(let k=0;k<3;k++)c.fillRect(x0+1+k*3,35,.9,.9)}
+  else{c.strokeStyle='rgba(62,39,35,.6)';c.lineWidth=.4;c.beginPath();c.moveTo(x0+sw/2,33);c.lineTo(x0+sw/2,36);c.stroke()}
+  const r=st[i],col=r<.7?'67,160,71':r<1?'253,216,53':'229,57,53';c.fillStyle='rgba('+col+',.5)';c.fillRect(x0+.15,33,sw-.3,3);
+  c.fillStyle='#efebe9';for(let k=0;k<sg.nails;k++){c.beginPath();c.arc(x0+1.2+k*(sw-2.4),35.2,.45,0,7);c.fill()}
+  c.strokeStyle='#d7ccc8';c.lineWidth=.55;
+  if(sg.ropes>0&&!br.susp){c.beginPath();c.moveTo(x0,36);c.lineTo(x0,38+sg.ropes*2.6);c.moveTo(x0+sw,36);c.lineTo(x0+sw,38+sg.ropes*2.6);c.stroke();for(let k=0;k<sg.ropes;k++){c.beginPath();c.moveTo(x0,36+2+k*2.6);c.quadraticCurveTo(x0+sw/2,36+.5+k*2.6,x0+sw,36+2+k*2.6);c.stroke()}}
+  if(br.susp)for(let k=0;k<sg.ropes;k++){const tx=i<br.N/2?-G/2-7:G/2+7;c.beginPath();c.moveTo(tx,66);c.lineTo(x0+sw*(.25+.25*k),36);c.stroke()}
+  if(!sg.broken){c.fillStyle='rgb('+col+')';c.strokeStyle='#fff';c.lineWidth=.35;c.beginPath();c.arc(x0+sw/2,39.5,1.1,0,7);c.fill();c.stroke()}
+  c.restore()});
+ S.traps.forEach(p=>EM(c,p.e,p.x,p.y+Math.sin(now*.003+p.x)*1,5));
+ if(br.car)drawCar(c,br.car);
+ c.restore()}
+function brTest(){const br=S.br;S.testing=true;br.stat=brStatus();br.done=false;br.car={x:-br.G/2-30,y:0,vy:0,vx:0,rot:0,st:'drive',t:0,spin:0,wr:0,face:'🙂',why:''};setCtrl();SFX.whoosh();
+ const miss=br.segs.filter(s=>!s.m).length;toast(miss?'⚠️ הגשר לא גמור – יש '+miss+' חורים!':'🚗 המכונית יוצאת לדרך!',2200)}
+function brFall(k,why){k.st='fall';k.why=why;k.vy=why==='break'?6:2;k.vx=8;k.spin=(Math.random()<.5?-1:1)*rnd(3,6);k.face=pick(['😱','🙀','🤪','😵‍💫']);SFX.fail();
+ const cm=S.cam,sx=cm.ox+k.x*cm.Z,sy=cm.gy-(36+k.y)*cm.Z;fx({x:sx,y:sy-30,vy:-40,life:1.7,txt:pick(['וואאאו!','אוי ואבוי!','הצילו!!','סיבוב!','צ׳ופצ׳ופ!']),sz:28,col:'#fff176'});
+ for(let i=0;i<2;i++)fx({x:sx,y:sy,vx:rnd(-120,120),vy:rnd(-300,-150),g:700,life:1.8,ch:'🛞',sz:24,vr:rnd(-8,8)})}
+function brUpdate(dt){const br=S.br,k=br.car;if(!k)return;k.t+=dt;
+ br.segs.forEach(s=>{if(s.broken){s.bv+=60*dt;s.by-=s.bv*dt;s.br+=dt*2.2}});
+ if(k.st==='drive'){let v=22;const fx2=k.x+4,idx=Math.floor((fx2+br.G/2)/br.segW);
+  if(idx>=0&&idx<br.N){const sg=br.segs[idx],r=br.stat[idx];
+   if(!sg.m)brFall(k,'gap');
+   else if(r>=1){const cen=-br.G/2+idx*br.segW+br.segW/2;if(k.x+2>=cen){sg.broken=true;sg.by=0;sg.bv=0;sg.br=0;SFX.brk();brFall(k,'break')}}
+   else if(r>=.7)v=13}
+  if(k.st==='drive'){k.x+=v*dt;k.wr+=v*dt*.7;if(k.x>br.G/2+28&&!br.done){br.done=true;k.st='won';SFX.win();brFinish()}}}
+ else if(k.st==='fall'){k.vy-=70*dt;k.y+=k.vy*dt;k.x+=k.vx*dt;k.rot+=k.spin*dt;k.wr+=dt*10;if(36+k.y<9){k.st='fallen';k.t2=0;SFX.brk();const cm=S.cam;burst(cm.ox+k.x*cm.Z,cm.gy-9*cm.Z,['💦','🫧','💥'],10,260)}}
+ else if(k.st==='fallen'){k.t2+=dt;if(k.t2>1.3&&!br.done){br.done=true;S.testing=false;S.over=true;setCtrl();showFail({bridge:true,why:k.why})}}}
+function brFinish(){const br=S.br,Y=br.stat.filter(r=>r!=null&&r>=.7).length;let stars=Y===0?3:Y<=2?2:1;if(S.traps.length>=3)stars=Math.max(1,stars-1);S.testing=false;S.over=true;setCtrl();setTimeout(()=>winGame(stars),900)}
+function brReset(){const br=S.br;br.segs.forEach(s=>{delete s.broken;delete s.by;delete s.bv;delete s.br});br.car=null;br.done=false;S.testing=false;S.over=false;setCtrl()}
+
+/* =====================================================================
+   ממשק: מסך, הודעות, חלונות
+   ===================================================================== */
+const cv=$('#cv'),cx=cv.getContext('2d');let CW=0,CH=0,DPR=1,GV=false;
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);CW=r.width;CH=r.height;cv.width=Math.max(1,Math.floor(r.width*DPR));cv.height=Math.max(1,Math.floor(r.height*DPR))}
+window.addEventListener('resize',()=>{if(GV)resize()});
+let toastT=0;
+function toast(msg,ms){const el=$('#gt');el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||1700)}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.remove('hidden')}
+function closeModal(){$('#modal').classList.add('hidden')}
+function showScreen(n){$('#lobby').classList.toggle('hidden',n!=='lobby');$('#game').classList.toggle('hidden',n!=='game');GV=n==='game'}
+function setMuteIcons(){const e=save.muted?'🔇':'🔊';$('#muteBtn').textContent=e;$('#gMute').textContent=e}
+function toggleMute(){save.muted=!save.muted;persist();setMuteIcons();if(!save.muted){ac();SFX.click()}}
+
+/* ---------- לובי ---------- */
+let flt='all',qry='';
+function stars3(n){return '⭐'.repeat(n)+'☆'.repeat(3-n)}
+function renderGrid(){let h='';const q=qry.trim();
+ for(const b of BUILDS){if(flt!=='all'&&b.cat!==flt)continue;if(q&&!b.n.includes(q))continue;const un=save.unlocked.includes(b.id),st=save.stars[b.id]||0;
+  h+=`<div class="card c-${b.cat} ${un?'':'locked'}" data-id="${b.id}"><div class="num">${b.id}</div><div class="ic">${b.e}</div><div class="nm">${b.n}</div><div class="df">${'★'.repeat(b.df)}<s>${'★'.repeat(5-b.df)}</s></div><div class="stt">${un?(st?stars3(st):'🔓 פתוח'):'🔒 נעול'}</div></div>`}
+ $('#grid').innerHTML=h||'<div class="none">לא נמצא כלום 🤷</div>'}
+function renderStats(){$('#stLevel').textContent='🏅 דרגה '+lvl();$('#stStars').textContent='⭐ '+totalStars()+'/225';$('#stUnlock').textContent='🔓 '+save.unlocked.length+'/75'}
+function initLobby(){const f=$('#floaters'),tools=['🔨','🪚','🔧','🪛','📐','🧱','🪵','⚙️','🏗️','🔩','🪜','📏','🏠','🌉'];
+ for(let i=0;i<16;i++){const d=document.createElement('div');d.className='fl';d.textContent=tools[i%tools.length];d.style.cssText=`left:${Math.random()*94}%;top:${Math.random()*55}%;font-size:${26+Math.random()*26}px;animation-duration:${4+Math.random()*5}s;animation-delay:${-Math.random()*6}s`;f.appendChild(d)}
+ for(let i=0;i<4;i++){const d=document.createElement('div');d.className='cloud';d.textContent='☁️';d.style.cssText=`top:${4+i*9}%;animation-duration:${50+i*18}s;animation-delay:${-i*17}s`;f.appendChild(d)}
+ renderGrid();renderStats();setMuteIcons()}
+function openChallenge(id){const b=BUILDS[id-1];
+ if(!save.unlocked.includes(id)){toast('🔒 נעול! נצח בבניות כדי לפתוח',1800);SFX.err();return}
+ const st=save.stars[id]||0,lv=id===1?`<p>שלב ${save.bridgeLevel} · אזור: ${BIOMES[(save.bridgeLevel-1)%5].n}</p>`:'';
+ SFX.click();modal(`<div class="mic">${b.e}</div><h2>${b.n}</h2><div class="df" style="color:#ffb300;font-size:22px">${'★'.repeat(b.df)}<span style="color:#cfd8dc">${'★'.repeat(5-b.df)}</span></div><p>🧪 ${TESTS[b.test].t}</p>${lv}<p>שיא: ${st?stars3(st):'עוד לא ניצחת'}</p><button class="mbtn green" data-a="play" data-id="${id}">▶ PLAY</button><button class="mbtn gray" data-a="close">סגור</button>`)}
+function diffModal(id){const b=BUILDS[id-1];ac();
+ modal(`<div class="mic" style="font-size:54px">${b.e}</div><h2>${b.n}</h2><p>בחר רמת קושי:</p>
+ <button class="mbtn green" data-a="start" data-d="easy" data-id="${id}">😀 קל<small>מקבלים בדיוק מה שצריך + כמויות נדיבות. בלי פריטי מלכודת.</small></button>
+ <button class="mbtn yellow" data-a="start" data-d="medium" data-id="${id}">🤔 בינוני<small>יותר פריטים – אבל חלקם מלכודות! כמויות קטנות יותר, צריך לחשוב.</small></button>
+ <button class="mbtn red" data-a="start" data-d="hard" data-id="${id}">😈 קשה<small>המון מלכודות וכמויות מינימליות. רק אסטרטגיה מושלמת מנצחת!</small></button>
+ <button class="mbtn gray" data-a="close">ביטול</button>`)}
+$('#mbox').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;SFX.click();
+ if(a==='close')closeModal();
+ else if(a==='play'){closeModal();diffModal(+b.dataset.id)}
+ else if(a==='start'){closeModal();startGame(+b.dataset.id,b.dataset.d)}
+ else if(a==='retry'){closeModal();if(S.mode==='bridge')brReset();else resetTest();updateProg();renderInv()}
+ else if(a==='again'){closeModal();startGame(S.id,S.diff)}
+ else if(a==='next'){closeModal();nextBuild()}
+ else if(a==='lobby'){closeModal();toLobby()}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!S.over)closeModal()});
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openChallenge(+c.dataset.id)});
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('.fb');if(!b)return;flt=b.dataset.f;document.querySelectorAll('.fb').forEach(x=>x.classList.toggle('on',x===b));SFX.click();renderGrid()});
+$('#search').addEventListener('input',e=>{qry=e.target.value;renderGrid()});
+$('#playBtn').addEventListener('click',()=>{ac();SFX.click();let id=BUILDS.find(b=>save.unlocked.includes(b.id)&&!(save.stars[b.id]>0));id=id?id.id:pick(save.unlocked);diffModal(id)});
+$('#muteBtn').addEventListener('click',toggleMute);$('#gMute').addEventListener('click',toggleMute);
+function toLobby(){S.testing=false;S.over=false;showScreen('lobby');renderGrid();renderStats();closeModal()}
+$('#backBtn').addEventListener('click',()=>{SFX.click();toLobby()});
+
+/* ---------- מסך המשחק ---------- */
+function startGame(id,diff){const b=BUILDS[id-1];initBuild(b,diff);FX=[];showScreen('game');$('#gTitle').textContent=b.e+' '+b.n;
+ $('#gChips').innerHTML=`<span class="chip">${DIFF[diff].e} ${DIFF[diff].n}</span>`+(S.mode==='bridge'&&b.gen==='bridge'?`<span class="chip">שלב ${S.level} · ${S.br.bi.n}</span>`:'');
+ $('#legend').style.display=S.mode==='bridge'?'block':'none';resize();renderInv();updateProg();setCtrl();
+ toast(diff==='easy'?'😀 קל: יש לך מה שצריך ויותר. לחץ על חומרים למטה!':diff==='medium'?'🤔 בינוני: זהירות ממלכודות!':'😈 קשה: אין מקום לטעויות!',2600)}
+function nextBuild(){if(S.b.gen==='bridge'){startGame(1,S.diff);return}let n=BUILDS.find(b=>b.id>S.id&&save.unlocked.includes(b.id)&&!(save.stars[b.id]>0))||BUILDS.find(b=>save.unlocked.includes(b.id)&&!(save.stars[b.id]>0));if(n)startGame(n.id,S.diff);else toLobby()}
+function renderInv(){let h='';
+ for(const m of S.mats){const q=S.stock[m.k];let cls='',need='';
+  if(q<=0){cls='empty';need='אזל'}
+  else if(!m.trap){const miss=S.mode==='bridge'?brMissing(m.k):missing(m);if(allPlaced(m)){cls='full';need='✔ הושלם'}else if(miss.length){cls='blocked';need='דורש: '+miss.join(', ')}}
+  h+=`<div class="it ${cls}" data-k="${m.k}"><div class="ie">${m.e}</div><div class="in">${m.n}</div><div class="iq">x${q}</div><div class="nd">${need}</div></div>`}
+ $('#inv').innerHTML=h}
+function updateProg(){let a,b;if(S.mode==='bridge'){a=S.br.segs.filter(s=>s.m).length;b=S.br.N}else{b=S.parts.filter(p=>p.req).length;a=S.parts.filter((p,i)=>p.req&&S.placed[i]).length}
+ $('#prog i').style.width=(b?a/b*100:0)+'%';$('#prog span').textContent=(S.mode==='bridge'?'קטעי גשר: ':'חלקים: ')+a+'/'+b}
+function setCtrl(){const d=!!S.testing;$('#undoBtn').disabled=d;$('#testBtn').disabled=d;$('#resetBtn').disabled=d}
+function bad(el,msg){toast(msg,1900);SFX.err();if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
+function placeTrap(m){const cm=S.cam;let x,y;
+ if(S.mode==='bridge'){x=rnd(-S.br.G/2+4,S.br.G/2-4);y=rnd(40,52)}else{const bb=S.bb;x=bb.cx+rnd(-bb.w/3,bb.w/3);y=surfY(x)+4}
+ S.stock[m.k]--;S.traps.push({k:m.k,e:m.e,s:'e',x,y,w:7,h:7,c:'#fff',nd:[],t0:performance.now()});S.hist.push({k:m.k,trap:true});
+ SFX.err();toast('🪤 אופס! "'+m.n+'" הוא פריט מלכודת – רק מכביד!',2200);renderInv()}
+function place(k,el){if(S.testing||S.over||!S.b)return;ac();const m=S.mats.find(x=>x.k===k);if(!m)return;
+ if(S.stock[k]<=0)return bad(el,'אזל המלאי של '+m.n+'!');
+ if(m.trap)return placeTrap(m);
+ const r=S.mode==='bridge'?brPlace(k):buildPlace(k);
+ if(!r.ok){if(r.soft){toast(r.msg);SFX.click()}else bad(el,r.msg);return}
+ S.stock[k]--;S.hist.push(r.act);SFX.snap();
+ const cm=S.cam;if(cm){let wx,wy;if(S.mode==='bridge'){const a=r.act;wx=a.k==='pole'?S.br.slots[a.i].x:-S.br.G/2+a.i*S.br.segW+S.br.segW/2;wy=a.k==='pole'?20:36;burst(cm.ox+wx*cm.Z,cm.gy-wy*cm.Z,['✨','⭐'],6,160)}else{const p=S.parts[r.act.i];burst(cm.ox+p.x*cm.Z,cm.gy-(p.y+p.h/2)*cm.Z,['✨','⭐'],6,160)}}
+ renderInv();updateProg()}
+function undo(){if(S.testing||S.over||!S.b||!S.hist.length)return;const a=S.hist.pop();S.stock[a.k]++;if(a.trap)S.traps.pop();else if(S.mode==='bridge')brUndo(a);else S.placed[a.i]=0;S.undos++;SFX.click();renderInv();updateProg()}
+function restart(){if(!S.b||S.testing)return;startGame(S.id,S.diff)}
+$('#inv').addEventListener('click',e=>{const it=e.target.closest('.it');if(it)place(it.dataset.k,it)});
+$('#undoBtn').addEventListener('click',undo);$('#testBtn').addEventListener('click',runTest);$('#resetBtn').addEventListener('click',()=>{SFX.click();restart()});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();undo()});
+window.addEventListener('keydown',e=>{if(!GV||!$('#modal').classList.contains('hidden'))return;
+ if(e.code==='Space'){e.preventDefault();runTest()}else if(e.key==='r'||e.key==='R'||e.key==='ר')restart();else if((e.ctrlKey&&e.key==='z')||e.key==='Backspace'||e.key==='u'){e.preventDefault();undo()}});
+
+/* ---------- ניצחון / כישלון ---------- */
+function winGame(stars){const id=S.id,prev=save.stars[id]||0;if(stars>prev)save.stars[id]=stars;
+ const nw=[];if(!prev){for(const b of BUILDS){if(!save.unlocked.includes(b.id)){save.unlocked.push(b.id);nw.push(b);if(nw.length>=2)break}}}
+ let lvUp='';if(S.b.gen==='bridge'&&S.level===save.bridgeLevel){save.bridgeLevel++;lvUp='<p>⬆️ עלית לשלב '+save.bridgeLevel+' – אזור: '+BIOMES[(save.bridgeLevel-1)%5].n+'</p>'}
+ const old=save.level;save.level=lvl();persist();SFX.win();
+ const cm=S.cam;if(cm)burst(CW/2,CH/2,['🎉','⭐','✨','🎊'],40,500);
+ const msg=stars===3?'מושלם! מאסטר אמיתי! 🏆':stars===2?'כל הכבוד! עוד קצת ותגיע לשלמות':'עברת! אפשר לנסות לשפר';
+ modal(`<div class="mic">${S.b.e}</div><h2>🎉 הצלחת!</h2><div class="bigstars">${[0,1,2].map(i=>`<span style="animation-delay:${.2+i*.25}s">${i<stars?'⭐':'☆'}</span>`).join('')}</div><p>${msg}</p>${lvUp}${save.level>old?'<p>🏅 עלית לדרגה '+save.level+'!</p>':''}${nw.length?'<p>🔓 נפתחו: '+nw.map(b=>b.e+' '+b.n).join(' · ')+'</p>':''}
+ <button class="mbtn green" data-a="next">${S.b.gen==='bridge'?'⏭ השלב הבא':'⏭ הבנייה הבאה'}</button><button class="mbtn yellow" data-a="again">🔁 שחק שוב</button><button class="mbtn gray" data-a="lobby">🏠 ללובי</button>`);
+ setTimeout(()=>{for(let i=0;i<stars;i++)setTimeout(SFX.star,300+i*250)},100)}
+function showFail(T){SFX.fail();let why;
+ if(T.bridge)why=T.why==='gap'?'הגשר לא היה גמור – המכונית נפלה לתהום! 🕳️':'קטע אדום בגשר נשבר תחת המשקל! חזק אותו עם עמודים, חבלים, מסמרים או פלדה.';
+ else if(T.miss>0)why='הבנייה לא גמורה – חסרים '+T.miss+' חלקים!';
+ else why='המבנה לא חזק מספיק! הוסף ברגי חיזוק והימנע מפריטי מלכודת (הנחת '+S.traps.length+').';
+ modal(`<div class="mic">💥</div><h2>המבנה קרס!</h2><p>${why}</p><button class="mbtn green" data-a="retry">🔧 תקן ונסה שוב</button><button class="mbtn yellow" data-a="again">🔄 התחל מחדש</button><button class="mbtn gray" data-a="lobby">🏠 ללובי</button>`)}
+
+/* =====================================================================
+   לולאה ראשית
+   ===================================================================== */
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!GV||!S.b)return;if(!CW||!CH)resize();
+ const c=cx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,CW,CH);
+ if(S.mode==='bridge'){if(S.testing)brUpdate(dt);drawBridge(c,dt,now)}else{if(S.testing&&S.test)updateTest(dt);drawBuild(c,dt,now)}
+ drawFX(c,dt)}
+initLobby();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
